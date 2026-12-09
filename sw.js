@@ -1,6 +1,6 @@
 // FS terrain IR — service worker : l'app entière reste dans l'iPad et s'ouvre sans Internet.
 // Changer VERSION à chaque mise à jour : l'app la télécharge au prochain passage en ligne.
-const VERSION = "fs-ir-v4";
+const VERSION = "fs-ir-v5";
 const SHELL = [
   "./",
   "./index.html",

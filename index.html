@@ -27,20 +27,20 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Montserrat,Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom,0)}
 button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-main{max-width:860px;margin:0 auto;padding:16px max(4vw,16px) 120px}
+main{max-width:1180px;margin:0 auto;padding:16px max(2.5vw,14px) 120px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
 header{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) max(4vw,16px) 10px}
-.hd{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:44px}
+.hd{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:44px}
 .mono{width:34px;height:34px;background:var(--red);color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;flex:none}
 #back{display:none;border:0;background:#2e2d2e;min-height:44px;padding:0 14px;font-weight:700}
 #back.show{display:block}
-.secnav{max-width:860px;margin:8px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.secnav{max-width:1180px;margin:8px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 html[data-dev=ordi] .secnav{max-width:1200px}
-.secnav button{border:0;background:#2e2d2e;color:#d8d8dc;min-height:40px;font-size:13px;font-weight:700;padding:2px 6px;display:flex;align-items:center;justify-content:center;gap:6px;border-bottom:3px solid transparent}
+.secnav button{border:0;background:#2e2d2e;color:#d8d8dc;min-height:58px;font-size:17px;font-weight:700;padding:2px 6px;display:flex;align-items:center;justify-content:center;gap:6px;border-bottom:3px solid transparent}
 .secnav button[aria-current=page]{background:#fff;color:#191919;border-bottom-color:var(--red)}
 .secnav i{width:9px;height:9px;border-radius:50%;flex:none;background:#777}.secnav i.g{background:#2fbf6b}.secnav i.r{background:var(--red)}.secnav i.b{background:#4d8ef0}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-direction:column;gap:10px}
@@ -100,7 +100,7 @@ html[data-dev=cell] .hb{font-size:12px;padding:0 10px}html[data-dev=cell] .ttl b
 .sample{font-size:13px;color:var(--mu);margin:2px 0 14px}
 h2{font-size:24px;font-weight:800;line-height:1.1;margin:10px 0 4px;text-wrap:balance}
 </style>
-<header><div class="hd"><button id="back" aria-label="Retour">‹ Retour</button><div class="mono">IR</div><div class="ttl"><b id="hT">Formulaire de saisie</b><span id="hS">Terrain</span></div><button id="syncB" class="hb">…</button><button id="setB" class="hb" aria-label="Réglages"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><nav class="secnav" id="secnav" hidden></nav></header>
+<header><div class="hd"><button id="back" aria-label="Retour">‹ Retour</button><button id="home" class="hb" aria-label="Accueil, toutes les fiches"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button><div class="mono">IR</div><div class="ttl"><b id="hT">Formulaire de saisie</b><span id="hS">Terrain</span></div><button id="syncB" class="hb">…</button><button id="setB" class="hb" aria-label="Réglages"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><nav class="secnav" id="secnav" hidden></nav></header>
 <main id="app"></main>
 
 <style>
@@ -130,7 +130,7 @@ h2{font-size:24px;font-weight:800;line-height:1.1;margin:10px 0 4px;text-wrap:ba
 .tabs button{flex:none;border:1.5px solid var(--ln);background:var(--bg);min-height:40px;padding:0 12px;font-size:14px;font-weight:700}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .card{padding:16px 0 18px;border-bottom:1px solid var(--ln);border-left:5px solid transparent;padding-left:12px;margin-left:-17px;transition:border-color .25s}
-.card.s-red{border-left-color:var(--red)}.card.s-blue{border-left-color:var(--blue)}.card.s-green{border-left-color:var(--green)}
+.card.s-red{border-left-color:var(--red)}.card.s-na{border-left-color:var(--green)}.card.s-blue{border-left-color:var(--blue)}.card.s-green{border-left-color:var(--green)}
 .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .ch h3{font-size:18px;font-weight:800;margin:0;flex:1 1 auto}
 .pill{font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap}
@@ -227,7 +227,14 @@ textarea.out{width:100%;min-height:200px;margin-top:8px;padding:12px;border:1.5p
 .au button+button{border-left:1px solid var(--bg)}
 .auds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .auds:empty{display:none}
-.mode{display:flex;gap:0;margin-bottom:12px}
+.mode{display:flex;gap:0;margin:-16px 0 12px;position:sticky;top:var(--hh,120px);z-index:4;background:var(--bg);padding:8px 0}
+.mode button{min-height:52px!important;font-size:16px!important}
+html[data-dev=cell] .secnav button{min-height:44px;font-size:13px}html[data-dev=cell] .mode button{font-size:13px!important;min-height:44px!important}
+#home{display:none}#home.show{display:grid}
+.cfm{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--greenbg);border-left:5px solid var(--green);margin-top:14px}.cfm.w{background:var(--bluebg);border-left-color:var(--blue)}.cfm b{display:block}.cfm .w2{font-size:13px;color:var(--mu)}
+.hist{font-size:13px;color:var(--mu);margin-top:8px}.hist div{padding:4px 0;border-bottom:1px solid var(--ln)}
+.tile{min-height:190px!important}
+@media(min-width:760px){.rooms{position:sticky;top:calc(var(--hh,120px) + 76px);align-self:start;max-height:calc(100vh - var(--hh,120px) - 90px);overflow:auto}}.fnotes{margin-top:18px}
 .mode button{flex:1;border:1.5px solid var(--ink);background:var(--bg);min-height:44px;font-weight:700;font-size:14px}
 .mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ed input.ds{width:100%;padding:12px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);font:500 16px Montserrat,Arial,sans-serif}
@@ -280,15 +287,15 @@ const F=[
  {id:"typefen",t:"Type de fenestration",o:["Coulissante","Guillotine","Manivelle","Oscillo-battant","Porte-fenêtre","Autre"]},
  {id:"energie",t:"Énergie pour le chauffage",o:["Électricité","Biénergie","Gaz naturel","Mazout","Propane","Bois","Énergie solaire","Autre"]},
  {id:"mode",t:"Mode de chauffage",o:["Plinthes électriques","Air soufflé (pulsé)","Eau chaude","Radiant","Plinthes à convection","Autre"]},
- {id:"foyer",t:"Foyer – Poêle",o:["Poêle au bois","Foyer au bois","Poêle aux granules","Foyer aux granules","Foyer gaz","Poêle gaz","Autre"]},
+ {id:"foyer",t:"Foyer – Poêle",o:["Aucun","Poêle au bois","Foyer au bois","Poêle aux granules","Foyer aux granules","Foyer gaz","Poêle gaz","Autre"]},
  {id:"armoire",t:"Armoires de cuisine",o:["Bois","Mélamine","Polyester","Stratifié","Thermoplastique","Autre"]},
- {id:"piscine",t:"Piscine",o:["Hors terre","Creusée","Chauffée","Intérieur","SPA","Autre"]},
+ {id:"piscine",t:"Piscine",o:["Aucune","Hors terre","Creusée","Chauffée","Intérieur","SPA","Autre"]},
  {id:"laveuse",t:"Laveuse-sécheuse",o:["Sous-sol","Salle de bain","Salle d’eau","Cuisine","Rez-de-chaussée","Autre"]},
  {id:"soussol",t:"Sous-sol",o:["6 pieds et plus","Totalement aménagé","Partiellement aménagé","Non aménagé","Bas (moins de 6 pieds)","Entrée extérieure","Vide sanitaire","Aucun","Autre"]},
  {id:"equip",t:"Équipement / Services",o:["Thermopompe murale","Thermopompe centrale","Échangeur d’air","Climatiseur mural","Climatiseur central","Adoucisseur d’eau","Aspirateur central","Système d’alarme","Borne de recharge","Remise","Ouvre-porte électrique","Détecteur d’incendie relié","Autre"]},
  {id:"stat",t:"Stationnement (places)",c:["Allée","Garage","Abri d’auto","Vignette"]},
  {id:"allee",t:"Allée",o:["Asphalte","Gravier","Béton","Pavé uni","Double largeur ou plus","Avec prise extérieure","Non pavée","Aucune","Autre"]},
- {id:"garage",t:"Garage",o:["Attaché (collé)","Détaché","Intégré","Simple largeur","Double largeur ou plus","Chauffé","Tandem","Autre"]},
+ {id:"garage",t:"Garage",o:["Aucun","Attaché (collé)","Détaché","Intégré","Simple largeur","Double largeur ou plus","Chauffé","Tandem","Autre"]},
  {id:"topo",t:"Topographie",o:["Plat","En pente","Accidenté","Escarpé","Ravin","Autre"]},
  {id:"terrain",t:"Terrain",o:["Paysager","Boisé","Clôturé","Bordé par des haies","Autre"]},
  {id:"site",t:"Particularité du site",o:["Coin de rue","Cul-de-sac","Aucun voisin arrière","Villégiature / Chalet","Accès saisonnier","Enclavé","Autre"]},
@@ -359,7 +366,7 @@ function parseDims(s){s=(s||"").trim().toLowerCase();if(/^\d{4}$/.test(s))return
   const ft="\\s*(?:['′’]|pi(?:eds?)?)?\\s*",inch="(?:(\\d{1,2})\\s*(?:[\"″”]|po(?:uces?)?)?)?\\s*";
   const m=s.match(new RegExp("^(\\d{1,2})"+ft+inch+"(?:x|×|\\*|par|/)\\s*(\\d{1,2})"+ft+inch+"$"));
   return m?{lf:m[1],li:m[2]||"",wf:m[3],wi:m[4]||""}:null}
-function head(t,s){$("#hT").textContent=t;$("#hS").textContent=s;$("#back").classList.toggle("show",view!=="home");
+function head(t,s){$("#hT").textContent=t;$("#hS").textContent=s;$("#back").classList.toggle("show",view!=="home");$("#home").classList.toggle("show",view!=="home"&&view!=="fiche");
   const nv=$("#secnav"),on=P&&["fiche","q","m","s"].includes(view);nv.hidden=!on;
   if(on){const t2=tally(P),rOk=P.rooms.filter(roomOk).length,miss=t2.red+t2.blue+(P.rooms.length-rOk)+(P.rooms.length?0:1);
     const dot=c=>`<i class="${c}"></i>`;
@@ -376,6 +383,9 @@ function home(){
   <div class="new"><input id="na" placeholder="Adresse d’une nouvelle propriété" autocomplete="off"><button class="btn k" id="add">Créer</button></div>
   ${D.props.some(p=>p.arch)?`<p class="sample" style="margin-top:18px">${D.props.filter(p=>p.arch).length} fiche(s) archivée(s) dans Réglages.</p>`:""}`;
 }
+function sendBox(){const t=tally(P),nn=allNotes(P).reduce((s,x)=>s+(P.aud[x]||[]).length+(P.ink[x]?1:0)+(P.kt&&P.kt[x]?1:0),0);const h=(P.hist||[]).slice(-1)[0];
+  const sent=!isDirty(P)&&P.s;const when=d=>new Date(d).toLocaleString("fr-CA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  return`<div class="cfm ${sent?"":"w"}"><div style="flex:1"><b>${sent?`✓ Bien reçue sur le serveur · ${when(P.s)}`:navigator.onLine?"Pas encore envoyée : touche le bouton de synchro en haut":"Hors ligne : la fiche partira au retour du réseau"}</b><div class="w2">${h?`Dernier envoi : ${h.q} questions · ${h.r} pièce${h.r>1?"s":""} · ${h.n} note${h.n>1?"s":""}${h.f?" · fiche terminée":""}`:"Rien d’envoyé encore"}</div></div>${sent?`<button class="btn" data-a="resend">Renvoyer</button>`:""}</div>`}
 function fiche(){
   const t=tally(P),tot=F.length,q=t.green+t.na;
   const rOk=P.rooms.filter(roomOk).length;
@@ -388,12 +398,13 @@ function fiche(){
    <button class="tile" data-v="m"><span class="n">2 · Seul, au laser</span><b>Mesures des pièces</b><span>${P.rooms.length} pièce${P.rooms.length>1?"s":""}${P.rooms.length-rOk?` · ${P.rooms.length-rOk} incomplète${P.rooms.length-rOk>1?"s":""}`:""}</span><span class="bar">${P.rooms.length?`<i style="width:${rOk/P.rooms.length*100}%;background:var(--green)"></i>`:""}</span></button>
    <button class="tile" data-v="s"><span class="n">3 · Avant de partir</span><b>Vérifier et envoyer</b><span>${P.fini?"Terminée ✓ ":""}${isDirty(P)?"Pas encore envoyée":P.s?"Envoyée":"Ce qui manque, puis l’envoi"}</span><span class="bar">${(()=>{const m=t.red+t.blue+(P.rooms.length-rOk)+(P.rooms.length?0:1),done=P.fini&&!isDirty(P);return`<i style="width:${done?100:Math.max(4,(1-m/(tot+Math.max(1,P.rooms.length)))*100)}%;background:${done?"var(--green)":P.fini?"var(--blue)":"var(--red)"}"></i>`})()}</span></button>
   </div>
-  <h3 style="margin:24px 0 4px;font-size:17px">Notes générales de la visite</h3><div class="acts">${micBtn("g:fiche",0,"Note vocale")}<button class="mic" data-pad="g:fiche">${PEN}<span>Écrire</span></button></div>${audList("g:fiche")}${inkThumb("g:fiche")}
+  ${sendBox()}
+  <div class="fnotes"><h3 style="margin:0 0 4px;font-size:17px">Notes générales de la visite</h3>${allNotes(P).includes("g:fiche")?audList("g:fiche")+inkThumb("g:fiche")+(P.kt&&P.kt["g:fiche"]?`<div class="ktxt">${esc(P.kt["g:fiche"])}</div>`:""):'<p class="sample">Utilise les boutons ronds en bas à droite pour dicter ou écrire une note générale.</p>'}</div>${fab("g:fiche")}
   <div class="acts" style="margin-top:22px"><button data-a="arch">${P.arch?"Désarchiver":"Archiver cette fiche"}</button></div>`;
 }
 function card(f){
   const s=st(P,f),sel=P.sel[f.id]||[],pre=s==="blue";
-  const pill={red:'<span class="pill c-r">Obligatoire</span>',blue:'<span class="pill c-b">À valider</span>',green:'<span class="pill c-g">Validé ✓</span>',na:'<span class="pill c-m">Ne s’applique pas</span>',opt:'<span class="pill c-m">Facultatif</span>'}[s];
+  const pill={red:'<span class="pill c-r">Obligatoire</span>',blue:'<span class="pill c-b">À valider</span>',green:'<span class="pill c-g">Validé ✓</span>',na:'<span class="pill c-g">Ne s’applique pas ✓</span>',opt:'<span class="pill c-m">Facultatif</span>'}[s];
   let body="";
   if(f.c)body=`<div class="cnt">${f.c.map(c=>{const k=f.id+"|"+c;return`<span>${esc(c)}</span><span class="step"><button data-cn="${esc(k)}" data-d="-1" aria-label="Moins ${esc(c)}">−</button><output>${P.cnt[k]||0}</output><button data-cn="${esc(k)}" data-d="1" aria-label="Plus ${esc(c)}">+</button></span>`}).join("")}</div>`;
   else if(f.n)body=`<div class="fld"><textarea data-nt rows="4" placeholder="Rénovations, années, particularités… (écris au crayon, l’iPad convertit)">${esc(P.notes||"")}</textarea></div>`;
@@ -413,6 +424,7 @@ function rerender(id,popO){
   el.outerHTML=card(f);
   if(popO){const b=$("#c-"+id).querySelector(`[data-o="${CSS.escape(popO)}"]`); if(b){b.classList.remove("on");b.offsetWidth;b.classList.add("pop","on")}}
   const t=tally(P),tb=app.querySelectorAll(".tabs button");
+  head($("#hT").textContent,$("#hS").textContent);
   if(tb.length){tb[1].textContent=`À valider (${t.blue})`;tb[2].textContent=`À remplir (${t.red})`;tb[3].textContent=`Faites (${t.green+t.na})`}
 }
 const fmt=r=>{const d=(f,i)=>f===""?"—":`${+f}′${i!==""&&+i?` ${+i}″`:""}`;return`${d(r.lf,r.li)} × ${d(r.wf,r.wi)}`};
@@ -466,8 +478,8 @@ const dimEditor=(r,attr)=>{const bx=(k,v,ph,lbl)=>`<button class="bx ${cur===k?"
    <div class="area">${a?`${fmt(r)} · ${a.toFixed(0)} pi²`:"Ordre : pieds, pouces, pieds, pouces. Toujours 2 chiffres pour les pieds (0 7 = 7′)."}</div>
    <div class="kp">${["7","8","9","⌫","4","5","6","C","1","2","3","0"].map(k=>`<button class="${/\d/.test(k)?"":"f"}" ${attr}="${k}">${k==="⌫"?"⌫ Corriger":k==="C"?"Effacer":k}</button>`).join("")}<button class="f" ${attr}="prev" style="grid-column:span 2">← Case précédente</button><button class="f" ${attr}="nextbox" style="grid-column:span 2">Case suivante →</button></div>`};
 function mesures(){
-  head(P.addr,"Mesures des pièces");
   if(!P.rooms.length)newRoom();
+  head(P.addr,"Mesures des pièces");
   if(D.mode==="lines")return lines();
   if(D.mode==="ink")return inkLines();
   room=Math.min(room,P.rooms.length-1);const r=P.rooms[room];
@@ -540,6 +552,7 @@ function check(){
   :`<div class="done"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46"/><path d="M28 50l13 13 27-29"/></svg><h2>Tout est complet</h2><p class="sample">${P.fini?"Fiche terminée.":"Touche Terminer : la fiche part dès qu’il y a du réseau, puis Claude la classe dans le Drive et fait la tâche Monday."}</p>${P.fini?"":'<button class="btn g" data-a="fin" style="min-width:240px">Terminer et envoyer</button>'}</div>`;
   const na=Object.values(P.aud).reduce((s,a)=>s+a.length,0)+Object.keys(P.ink).length;
   if(na)app.innerHTML+=`<div class="ln b" style="margin-top:12px"><div><b>${na} note${na>1?"s":""} vocale${na>1?"s":""} ou manuscrite${na>1?"s":""} à transcrire</b><div class="w">Chaque note est liée à sa question ou à sa pièce. Elles partent avec le FS et Claude les transcrit pour compléter les cases.</div></div></div>`;
+  app.innerHTML+=sendBox()+((P.hist||[]).length?`<details class="hist"><summary>Historique des envois (${P.hist.length})</summary>${P.hist.slice().reverse().map(h=>`<div>${new Date(h.t).toLocaleString("fr-CA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${h.q} questions · ${h.r} pièces · ${h.n} notes${h.f?" · terminée":""}</div>`).join("")}</details>`:"");
   app.innerHTML+=fab("s:s");
   app.innerHTML+=`<details><summary>Résumé du FS (à copier)</summary><textarea class="out" readonly>${esc(summary())}</textarea><button class="btn k" data-a="copy" style="margin-top:8px">Copier</button></details>
   <details><summary>Champs obligatoires (réglage)</summary><div class="req">${F.map(f=>`<label><input type="checkbox" data-rq="${f.id}" ${D.req.includes(f.id)?"checked":""}>${esc(f.t)}</label>`).join("")}</div></details>`;
@@ -633,6 +646,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.cf){P.ok[b.dataset.cf]=1;save();check();return}
   if(b.dataset.goq){filt="all";qi=F.findIndex(f=>f.id===b.dataset.goq);go("q");const el=$("#c-"+b.dataset.goq);if(el)el.scrollIntoView({block:"start"});return}
   if(b.dataset.gor){room=+b.dataset.gor;cur="lf";go("m");return}
+  if(b.dataset.a==="resend"){P.u=Date.now();store();syncPill();sync(true);return}
   if(b.dataset.a==="fin"){P.fini=1;save();check();toast(navigator.onLine?"Envoi en cours…":"Hors ligne : la fiche partira au retour du réseau");sync();return}
   if(b.dataset.a==="arch"){P.arch=P.arch?0:1;save(1);go("home");return}
   if(b.dataset.qn){qi+=+b.dataset.qn;questions();window.scrollTo(0,0);return}
@@ -665,6 +679,7 @@ app.addEventListener("keydown",e=>{if(e.target.id==="na"&&e.key==="Enter")$("#ad
 document.addEventListener("keydown",e=>{if(view!=="m"||e.target.matches("input,textarea"))return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("⌫");else if(e.key==="x"||e.key==="*")key("×");else if(e.key==="Enter")key("next")});
 $("#back").addEventListener("click",()=>go(view==="fiche"||view==="reg"?"home":"fiche"));
 $("#setB").addEventListener("click",()=>go("reg"));
+$("#home").addEventListener("click",()=>go("home"));
 $("#secnav").addEventListener("click",e=>{const b=e.target.closest("[data-sv]");if(b){if(b.dataset.sv==="m")cur="lf";go(b.dataset.sv)}});
 $("#syncB").addEventListener("click",()=>GH.token?sync(true):go("reg"));
 /* ---------- Réglages ---------- */
@@ -682,11 +697,11 @@ function settings(){
   <div class="box2"><b>Sauvegarde</b><p class="sample">Copie de toutes les fiches (sans les audios) dans un fichier, au cas où.</p><button class="btn" id="dlBk">Télécharger une copie</button></div>
   ${arch.length?`<div class="box2"><b>Fiches archivées</b>${arch.map(p=>`<div class="acts"><span style="flex:1;align-self:center">${esc(p.addr)}</span><button data-unarch="${esc(p.id)}">Désarchiver</button></div>`).join("")}</div>`:""}
   <div class="box2"><b>Essai</b><p class="sample">Ajoute deux fiches fictives pour pratiquer.</p><button class="btn" id="demo">Ajouter les fiches d’exemple</button></div>
-  <p class="sample" style="margin-top:18px">Version ${APPV} · les données restent dans cet appareil tant qu’elles ne sont pas synchronisées.</p></div>`;
+  <button class="btn" onclick="window.checkUpdate&&checkUpdate()" style="margin-top:18px">Vérifier les mises à jour de l’app</button><p class="sample" style="margin-top:10px">Version ${APPV} · les données restent dans cet appareil tant qu’elles ne sont pas synchronisées.</p></div>`;
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="1.3";
+const APPV="1.4";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -696,7 +711,7 @@ const folder=p=>"fiches/"+slug(p.addr)+"--"+p.id;
 let syncing=false;
 function syncPill(){const b=$("#syncB");if(!b)return;const n=D.props.filter(isDirty).length;
   b.className="hb"+(syncing?"":(!GH.token||n)?" warn":" ok");
-  b.textContent=syncing?"Synchro…":!GH.token?"Régler la synchro":n?(navigator.onLine?"":"Hors ligne · ")+n+" à envoyer":"À jour"}
+  b.textContent=syncing?"Synchro…":!GH.token?"Régler la synchro":n?(navigator.onLine?"↻ ":"Hors ligne · ")+n+" à envoyer":"✓ À jour ↻"}
 async function gh(path,opt={}){
   const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/${path.split("/").map(encodeURIComponent).join("/")}`,{...opt,cache:"no-store",headers:{Authorization:"Bearer "+GH.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}});
   if(r.status===404)return null;
@@ -750,23 +765,29 @@ async function pushOne(p){
   const u=p.u;
   await put(dir+"/resume.txt",b64txt(summary(p)+"\n\nStatut : "+(p.fini?"TERMINÉE":"en cours")+" · "+stamp+" · "+(DEVN[p.dev]||"")),"Résumé "+p.addr);
   await put(dir+"/fiche.json",b64txt(JSON.stringify({...p,s:undefined},null,1)),(p.fini?"FS terminé : ":"FS en cours : ")+p.addr);
+  const tt=tally(p);p.hist=(p.hist||[]).concat({t:Date.now(),q:(tt.green+tt.na)+"/"+F.length,r:p.rooms.length,n:allNotes(p).reduce((s,x)=>s+(p.aud[x]||[]).length+(p.ink[x]?1:0)+(p.kt&&p.kt[x]?1:0),0),f:p.fini?1:0}).slice(-10);
   p.s=Math.max(u,Date.now());store();
 }
 async function sync(manual){
   if(syncing)return;if(!GH.token){if(manual)go("reg");return}
   if(!navigator.onLine){syncPill();if(manual)toast("Pas de réseau : les fiches attendent dans l’appareil");return}
   syncing=true;syncPill();let err=null;
-  try{await pullPrefill();await pullOthers();for(const p of D.props.filter(isDirty))await pushOne(p);D.lastSync=Date.now()}
+  let sentN=0;try{await pullPrefill();await pullOthers();for(const p of D.props.filter(isDirty)){await pushOne(p);sentN++}D.lastSync=Date.now()}
   catch(e){err=e}
   syncing=false;store();syncPill();
-  if(err){if(manual)toast("Synchro interrompue : "+err.message+". Rien n’est perdu.")}else if(manual)toast("Synchronisation terminée");
-  if(view==="home"||view==="reg")render();
+  if(err){if(manual)toast("Synchro interrompue : "+err.message+". Rien n’est perdu.")}else if(manual)toast(sentN?`Envoyé : ${sentN} fiche${sentN>1?"s":""} · fiches du jour vérifiées`:"Tout est à jour · fiches du jour vérifiées");
+  if(view==="home"||view==="reg"||view==="fiche"||view==="s")render();
 }
 addEventListener("online",()=>sync());
 addEventListener("offline",syncPill);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").then(reg=>{
+  const offer=()=>{const t=$("#toast");t.innerHTML="";const b=document.createElement("button");b.className="btn g";b.textContent="Nouvelle version prête · Installer";b.onclick=()=>location.reload();t.appendChild(b);t.classList.add("show")};
+  reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="activated"&&navigator.serviceWorker.controller)offer()})});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+  window.checkUpdate=()=>reg.update().then(()=>toast("Vérification faite : tu as la dernière version si aucun bouton « Installer » n’apparaît")).catch(()=>toast("Pas de réseau"));
+}).catch(()=>{})}
 applyDev();render();syncPill();setTimeout(()=>sync(),800);
 }
 </script>
