@@ -47,6 +47,23 @@ html[data-dev=ordi] .secnav{max-width:1200px}
 .fab .mic{width:60px;height:60px;border-radius:50%;padding:0;justify-content:center;background:var(--ink);color:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .fab .mic span{display:none}.fab .mic svg{width:24px;height:24px}.fab .mic.rec{background:var(--red);color:#fff}
 .fab .nb{position:relative}.fab .nb b{position:absolute;top:-2px;right:-2px;background:var(--red);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center}
+.nmf{display:flex;gap:4px}.nmf input{flex:1}
+.nmb{font-weight:700!important}
+.ic{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ln);background:var(--sf);display:inline-grid;place-items:center;padding:0;color:var(--ink);flex:none}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:40px;height:48px;border-radius:0}
+.ic[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.ic .dot{border-radius:50%;border:2px solid currentColor;display:block}
+.ic.dg{color:var(--red)}
+.rt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.rt .sp{flex:1}
+.rt .mic{width:46px;height:46px;border-radius:50%;padding:0;justify-content:center}.rt .mic span{display:none}.rt .mic.rec span{display:inline;font-size:11px}.rt .mic.rec{width:auto;border-radius:23px;padding:0 12px}
+.ir{padding:4px 0 10px!important}.ir .cap{margin-bottom:2px!important}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.pick button{border:2px solid transparent;background:var(--sf);min-height:48px;font-weight:600;font-size:15px;text-align:left;padding:0 12px}
+.pick button[aria-pressed=true]{border-color:var(--green);background:var(--greenbg)}
+.pick .man{background:var(--bluebg);color:var(--blue);font-weight:800}
+.grab{display:block;width:100%;height:26px;border:0;background:none;position:relative;margin:-6px 0 4px;touch-action:none}.grab::before{content:"";position:absolute;left:50%;top:9px;width:54px;height:6px;border-radius:3px;background:var(--ln);transform:translateX(-50%)}
+.sheet{transition:transform .2s}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--bg);border-top:3px solid var(--ink);box-shadow:0 -8px 30px rgba(0,0,0,.3);padding:12px max(4vw,16px) calc(14px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow:auto;display:none}
 .sheet.show{display:block}.sheet h3{margin:0 0 8px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}.sheet h3 span{flex:1}
 .sheet .grp{font-size:13px;font-weight:700;color:var(--mu);margin:12px 0 4px}
@@ -280,7 +297,7 @@ const F=[
  {id:"notes",t:"Notes du propriétaire",n:1}
 ];
 const OPTIONAL=["foyer","piscine","garage","site","eauacces","vue","notes"];
-const ROOMS=["Cuisine","Salle à manger","Salon","Chambre principale","Chambre","Salle de bain","Salle d’eau","Bureau","Salle familiale","Salle de lavage","Hall d’entrée","Rangement","Atelier"];
+const ROOMS=["Salon","Salle à manger","Cuisine","Hall d’entrée","Salle familiale","Chambre principale","Chambre","Salle de bain","Salle d’eau","Bureau","Salle de lavage","Walk-in","Rangement","Atelier","Verrière"];
 const LVL=["RDC","1er étage","2e étage","3e étage","Sous-sol"];
 const FLOOR=["Bois franc","Céramique","Plancher flottant","Vinyle","Tapis","Béton","Bois","Linoléum","Autre"];
 const KEY="ir-fs-terrain-v1";
@@ -415,28 +432,31 @@ function notesSheet(k){const sh=$("#sheet");const ks=allNotes(P);const one=x=>`$
   const others=ks.filter(x=>x!==k);
   sh.innerHTML=`<h3><span>Notes · ${esc(itemName(P,k).replace("Note generale","Notes générales").replace("Verifier","Vérifier"))}</span><button class="btn" data-shx>Fermer</button></h3>${here}${others.length?`<div class="grp">Autres notes de cette fiche</div>${others.map(x=>`<div class="grp" style="margin-top:8px;color:var(--ink)">${esc(itemName(P,x))}</div>${one(x)}`).join("")}`:""}`;
   sh.classList.add("show");sh._k=k}
-$("#sheet").addEventListener("click",e=>{const b=e.target.closest("button,img[data-pad]");if(!b)return;if(b.hasAttribute("data-shx")){$("#sheet").classList.remove("show");if(view==="m")render();return}
+$("#sheet").addEventListener("click",e=>{const b=e.target.closest("button,img[data-pad]");if(!b)return;if(b.hasAttribute("data-shx")||b.classList.contains("grab")){closeSheet();return}
+  if(b.dataset.pn){const r=P.rooms[+b.dataset.pi];r.name=b.dataset.pn;r.nmFree=0;save();closeSheet();return}
+  if(b.dataset.pman!==undefined){const i=+b.dataset.pman;P.rooms[i].nmFree=1;store();closeSheet();const inp=app.querySelector(`.lr[data-ri="${i}"] [data-lf=name]`);if(inp){inp.focus();inp.select()}return}
   if(b.dataset.del){const k=b.dataset.del,i=+b.dataset.i;ask("Supprimer la note vocale "+(i+1)+" ?").then(ok=>{if(!ok)return;const l=P.aud[k]||[],a=l.splice(i,1)[0];if(a)idbDo("delete",a.id);save();notesSheet($("#sheet")._k);render()});return}
   if(b.dataset.pad){$("#sheet").classList.remove("show");openPad(b.dataset.pad);return}
   if(b.dataset.dk){key(b.dataset.dk);const nb=$("#sheet").querySelector(`[data-dk="${CSS.escape(b.dataset.dk)}"]`);if(nb){nb.classList.add("hit");setTimeout(()=>nb.classList.remove("hit"),160)}return}
   if(b.dataset.bx){cur=b.dataset.bx;fresh=true;dimSheet();return}});
 new MutationObserver(()=>{$("#sheet").querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(b=>{if(b)au.src=URL.createObjectURL(b)})});$("#sheet").querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(d=>{if(d)im.src=d})})}).observe($("#sheet"),{childList:true,subtree:true});
 const modeBar=()=>`<div class="mode" role="group"><button data-mode="pad" aria-pressed="${!D.mode||D.mode==="pad"}">Pavé numérique</button><button data-mode="lines" aria-pressed="${D.mode==="lines"}">Lignes à taper</button><button data-mode="ink" aria-pressed="${D.mode==="ink"}">Manuscrit (crayon)</button></div>`;
+const ICO={pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',undo:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',clear:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const rowTools=(k,i)=>`<div class="rt"><button class="ic" data-tool="pen" aria-pressed="${inkTool==="pen"}" aria-label="Crayon">${ICO.pen}</button>${[[12,"fine",6],[28,"moyenne",11],[60,"grosse",17]].map(([z,l,d])=>`<button class="ic" data-tool="e${z}" aria-pressed="${inkTool==="e"+z}" aria-label="Gomme ${l}"><span class="dot" style="width:${d}px;height:${d}px"></span></button>`).join("")}<button class="ic" data-undok="${k}" aria-label="Annuler le dernier trait">${ICO.undo}</button><span class="sp"></span>${micBtn(k)}<button class="ic" data-iclr="${k}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="ic dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>`;
 function inkLines(){
-  app.innerHTML=modeBar()+`<p class="sample">Écris chaque pièce à la main, comme sur le FS papier : niveau, pièce, dimensions et plancher en haut, description en bas. Le crayon écrit, le doigt fait défiler.</p>
-  <div class="tools" id="inkTools">${toolBtns()}<button data-mode="lines">Clavier (lignes à taper)</button></div>
+  app.innerHTML=modeBar()+`<p class="sample">Comme le FS papier : niveau, pièce, dimensions et plancher en haut, description en bas. Le crayon écrit, le doigt fait défiler. Outils sous chaque ligne : crayon, 3 gommes, annuler · micro, effacer, supprimer. <button class="btn" data-mode="lines" style="min-height:36px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
   <div class="ihd"><span>Niveau</span><span>Pièce</span><span>Dimensions</span><span>Plancher</span></div>
-  ${P.rooms.map((r,i)=>`<div class="ir"><div class="cap">${esc([r.lvl,r.name,hasDim(r)?r.raw||fmt(r):"",flTxt(r),r.desc].filter(Boolean).join(" · "))}${hasDim(r)||r.floor?" (déjà saisi)":""}</div><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas><div class="ia">${micBtn("r:"+r.id)}<button class="btn" data-iclr="r:${r.id}">Effacer la ligne</button><button class="btn" data-lx="${i}">Supprimer la pièce</button></div>${audList("r:"+r.id)}</div>`).join("")}
+  ${P.rooms.map((r,i)=>`<div class="ir"><div class="cap">${esc([r.lvl,r.name,hasDim(r)?r.raw||fmt(r):"",flTxt(r),r.desc].filter(Boolean).join(" · "))}${hasDim(r)||r.floor?" (déjà saisi)":""}</div><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${rowTools("r:"+r.id,i)}${audList("r:"+r.id)}</div>`).join("")}
   <button class="btn k" data-addline style="margin-top:12px;width:100%">+ Ligne</button>${fab("s:m")}`;
   app.querySelectorAll("canvas[data-strip]").forEach(c=>initInk(c,c.dataset.strip));
 }
-const ROOMS_L=["Salon","Cuisine","Salle à manger","Chambre principale","Chambre 1","Chambre 2","Chambre 3","Chambre 4","Salle de bain","Salle d’eau","Bureau","Salle familiale","Salle de lavage","Hall d’entrée","Vestibule","Walk-in","Rangement","Atelier","Verrière","Garage"];
+const ROOMS_L=["Salon","Salle à manger","Cuisine","Cuisine / salle à manger","Hall d’entrée","Vestibule","Salle familiale","Chambre principale","Chambre 2","Chambre 3","Chambre 4","Chambre 5","Salle de bain","Salle d’eau","Bureau","Salle de lavage","Walk-in","Rangement","Atelier","Salle de jeux","Mezzanine","Verrière","Garage"];
 const flTxt=r=>r.floor==="Autre"&&r.floorTxt?r.floorTxt:r.floor;
 function lines(){
   const fo=v=>`<option value="">Plancher…</option>`+FLOOR.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
   app.innerHTML=modeBar()+`<p class="sample">Comme les lignes du FS. Touche les dimensions pour ouvrir le pavé numérique. Tout ce que tu entres ici est partagé avec le pavé et le manuscrit.</p>
   <div class="lhd"><span>Niveau</span><span>Pièce</span><span>Dimensions</span><span>Plancher</span><span></span></div>
-  ${P.rooms.map((r,i)=>`<div class="lr" data-ri="${i}"><div class="l1"><input data-lf="lvl" list="dl-l" value="${esc(r.lvl)}" aria-label="Niveau" placeholder="Niv."><input data-lf="name" list="dl-r" value="${esc(r.name)}" aria-label="Pièce" placeholder="Pièce"><button class="dimb ${hasDim(r)||hasAud(r)||hasInk(r)?"":"bad"}" data-dimr="${i}">${hasDim(r)?esc(r.raw||fmt(r)):"Mesures…"}</button><select data-lf="floor" aria-label="Plancher">${fo(r.floor)}</select><span class="la">${micBtn("r:"+r.id)}<button class="x" data-lx="${i}" aria-label="Supprimer la pièce">Suppr.</button></span></div>
+  ${P.rooms.map((r,i)=>`<div class="lr" data-ri="${i}"><div class="l1"><input data-lf="lvl" list="dl-l" value="${esc(r.lvl)}" aria-label="Niveau" placeholder="Niv.">${r.nmFree?`<span class="nmf"><input data-lf="name" value="${esc(r.name)}" aria-label="Pièce" placeholder="Écris la pièce"><button class="ic sm" data-nmlist="${i}" aria-label="Voir les choix">▾</button></span>`:`<button class="dimb nmb ${r.name?"":"bad"}" data-nmr="${i}">${r.name?esc(r.name):"Pièce…"}</button>`}<button class="dimb ${hasDim(r)||hasAud(r)||hasInk(r)?"":"bad"}" data-dimr="${i}">${hasDim(r)?esc(r.raw||fmt(r)):"Mesures…"}</button><select data-lf="floor" aria-label="Plancher">${fo(r.floor)}</select><span class="la">${micBtn("r:"+r.id)}<button class="x" data-lx="${i}" aria-label="Supprimer la pièce">Suppr.</button></span></div>
    <div class="l2">${r.floor==="Autre"?`<input data-lf="floorTxt" value="${esc(r.floorTxt||"")}" placeholder="Préciser le plancher" style="margin-bottom:6px">`:""}<input class="dsc" data-lf="desc" value="${esc(r.desc)}" aria-label="Description" placeholder="Description (ex. mur rose, grande fenêtre)"></div>${audList("r:"+r.id)}${hasInk(r)?`<p class="hint">Cette pièce a aussi une ligne manuscrite.</p>`:""}</div>`).join("")}
   <button class="btn k" data-addline style="margin-top:12px;width:100%">+ Ligne</button>
   <datalist id="dl-l">${["RDC","1er","2e","3e","SS"].map(n=>`<option value="${n}">`).join("")}</datalist><datalist id="dl-r">${ROOMS_L.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>${fab("s:m")}`;
@@ -471,9 +491,18 @@ function mesures(){
   pulse=null;
 }
 let dimRoom=-1;
+function pickRoom(i){const sh=$("#sheet"),r=P.rooms[i];dimRoom=-1;sh._k=null;
+  sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Pièce · ligne ${i+1}</span><button class="btn" data-shx>Fermer</button></h3><div class="pick"><button class="man" data-pman="${i}">✎ Écrire manuellement</button>${ROOMS_L.map(n=>`<button data-pn="${esc(n)}" data-pi="${i}" aria-pressed="${r.name===n}">${esc(n)}</button>`).join("")}</div>`;
+  sh.classList.add("show")}
+function closeSheet(){const sh=$("#sheet");sh.classList.remove("show");sh.style.transform="";if(view==="m")render()}
+{let y0=null;const sh=$("#sheet");
+  sh.addEventListener("touchstart",e=>{if(e.target.closest(".grab,h3")&&!e.target.closest("button:not(.grab)")){y0=e.touches[0].clientY;sh.style.transition="none"}},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(y0===null)return;const dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
+  sh.addEventListener("touchend",e=>{if(y0===null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;sh.style.transition="";if(dy>70)closeSheet();else sh.style.transform=""});
+  document.addEventListener("pointerdown",e=>{if(sh.classList.contains("show")&&!sh.contains(e.target)&&!e.target.closest(".fab,#ask,#pad")&&!$("#ask").classList.contains("show")){sh.classList.remove("show");sh.style.transform=""}},true)}
 const sheetDims=()=>$("#sheet").classList.contains("show")&&dimRoom>=0&&!$("#sheet")._k;
 function dimSheet(){const sh=$("#sheet"),r=P.rooms[dimRoom];if(!r){sh.classList.remove("show");return}
-  sh._k=null;sh.innerHTML=`<h3><span>Dimensions · ${esc([r.lvl,r.name].filter(Boolean).join(" · ")||"pièce")}</span><button class="btn k" data-shx>OK</button></h3>${dimEditor(r,"data-dk")}`;sh.classList.add("show");pulse=null}
+  sh._k=null;sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Dimensions · ${esc([r.lvl,r.name].filter(Boolean).join(" · ")||"pièce")}</span><button class="btn k" data-shx>OK</button></h3>${dimEditor(r,"data-dk")}`;sh.classList.add("show");pulse=null}
 const ORDER=["lf","li","wf","wi"];
 let pulse=null,fresh=false,lvlAsk=false;
 function afterKey(){if(sheetDims()){dimSheet();const r=P.rooms[dimRoom],b=app.querySelector(`[data-dimr="${dimRoom}"]`);if(b){b.textContent=hasDim(r)?r.raw||fmt(r):"Mesures…";b.classList.toggle("bad",!hasDim(r))}}else mesures()}
@@ -577,7 +606,10 @@ app.addEventListener("click",e=>{
   if(b.dataset.bx){cur=b.dataset.bx;fresh=true;mesures();return}
   if(b.dataset.tool){inkTool=b.dataset.tool;$("#ecur").style.display="none";document.querySelectorAll("[data-tool]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tool===inkTool));return}
   if(b.hasAttribute("data-undo")){if(lastInk&&lastInk._undo)lastInk._undo();return}
-  if(b.hasAttribute("data-addline")){newRoom();mesures();if(D.mode==="ink"){const cs=app.querySelectorAll(".ir");cs[cs.length-1].scrollIntoView({block:"center"});return}const ins=app.querySelectorAll(".lr");const last=ins[ins.length-1];if(last)last.querySelector("[data-lf=name]").focus();return}
+  if(b.dataset.undok){const c=app.querySelector(`canvas[data-strip="${CSS.escape(b.dataset.undok)}"]`);if(c&&c._undo)c._undo();return}
+  if(b.dataset.nmr!==undefined){pickRoom(+b.dataset.nmr);return}
+  if(b.dataset.nmlist!==undefined){P.rooms[+b.dataset.nmlist].nmFree=0;store();pickRoom(+b.dataset.nmlist);return}
+  if(b.hasAttribute("data-addline")){newRoom();mesures();if(D.mode==="ink"){const cs=app.querySelectorAll(".ir");cs[cs.length-1].scrollIntoView({block:"center"});return}if(D.mode==="lines"){pickRoom(P.rooms.length-1)}return}
   if(b.dataset.lx){const i=+b.dataset.lx,r=P.rooms[i];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(i,1);room=0;save();mesures()});return}
   if(b.dataset.p){P=D.props.find(p=>p.id===b.dataset.p);room=0;cur="lf";go("fiche");return}
   if(b.id==="add"){const v=$("#na").value.trim();if(!v){$("#na").focus();return}const p={id:"p"+Date.now(),addr:v,when:"",sel:{},pre:{},cnt:{},ok:{},na:{},txt:{},notes:"",rooms:[],aud:{},ink:{},inkV:{},inkUp:{}};D.props.unshift(p);P=p;save();P=p;go("fiche");return}
@@ -654,7 +686,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="1.2";
+const APPV="1.3";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
