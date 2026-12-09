@@ -46,6 +46,11 @@ html[data-dev=ordi] .secnav{max-width:1200px}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-direction:column;gap:10px}
 .fab .mic{width:60px;height:60px;border-radius:50%;padding:0;justify-content:center;background:var(--ink);color:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .fab .mic span{display:none}.fab .mic svg{width:24px;height:24px}.fab .mic.rec{background:var(--red);color:#fff}
+.fab .nb{position:relative}.fab .nb b{position:absolute;top:-2px;right:-2px;background:var(--red);color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--bg);border-top:3px solid var(--ink);box-shadow:0 -8px 30px rgba(0,0,0,.3);padding:12px max(4vw,16px) calc(14px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow:auto;display:none}
+.sheet.show{display:block}.sheet h3{margin:0 0 8px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}.sheet h3 span{flex:1}
+.sheet .grp{font-size:13px;font-weight:700;color:var(--mu);margin:12px 0 4px}
+#ecur{position:fixed;z-index:9;border:2px solid var(--blue);border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%);background:rgba(29,99,216,.08)}
 .fab .mic.rec span{display:block;position:absolute;right:68px;background:var(--red);color:#fff;padding:6px 10px;font-size:13px;white-space:nowrap;border-radius:0}
 .au audio{height:40px;max-width:260px;vertical-align:middle}
 .au .lbl{align-self:center;padding:0 10px;font-size:13px}
@@ -209,8 +214,11 @@ textarea.out{width:100%;min-height:200px;margin-top:8px;padding:12px;border:1.5p
 .mode button{flex:1;border:1.5px solid var(--ink);background:var(--bg);min-height:44px;font-weight:700;font-size:14px}
 .mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ed input.ds{width:100%;padding:12px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);font:500 16px Montserrat,Arial,sans-serif}
-.lhd,.lr{display:grid;grid-template-columns:118px minmax(0,1fr) minmax(0,1.3fr) 112px minmax(0,1fr) auto;gap:6px;align-items:start}
+.lhd,.lr .l1{display:grid;grid-template-columns:110px minmax(0,1.4fr) 150px minmax(0,1fr) auto;gap:6px;align-items:start}
 .lhd{font-size:12px;font-weight:700;color:var(--mu);padding:0 0 4px}
+.lr .l2{display:grid;grid-template-columns:minmax(0,1fr);margin-top:6px}
+.lr .dimb{min-height:48px;border:1.5px solid var(--ln);background:var(--bg);font:800 17px Montserrat,Arial,sans-serif;color:var(--ink);text-align:left;padding:0 10px}
+.lr .dimb.bad{border-color:var(--red);color:var(--mu);font-weight:600}
 .lr{padding:8px 0;border-bottom:1px solid var(--ln)}
 .lr input,.lr select{width:100%;min-height:48px;padding:8px 10px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);font:500 16px Montserrat,Arial,sans-serif}
 .lr input.bad{border-color:var(--red)}
@@ -222,8 +230,8 @@ textarea.out{width:100%;min-height:200px;margin-top:8px;padding:12px;border:1.5p
 </style>
 <style>
 .ink{display:block;width:100%;background:#fff;border:1.5px solid var(--ln);touch-action:pan-y pinch-zoom;cursor:crosshair}
-.strip{height:110px;background-image:linear-gradient(90deg,transparent calc(12% - 1px),#d8d8de calc(12% - 1px) 12%,transparent 12%,transparent calc(32% - 1px),#d8d8de calc(32% - 1px) 32%,transparent 32%,transparent calc(60% - 1px),#d8d8de calc(60% - 1px) 60%,transparent 60%,transparent calc(80% - 1px),#d8d8de calc(80% - 1px) 80%,transparent 80%)}
-.ihd{display:grid;grid-template-columns:12fr 20fr 28fr 20fr 20fr;font-size:12px;font-weight:700;color:var(--mu);padding:4px 2px}
+.strip{height:150px;background-image:linear-gradient(transparent calc(58% - 1px),#c8c8d0 calc(58% - 1px) 58%,transparent 58%),linear-gradient(90deg,transparent calc(13% - 1px),#d8d8de calc(13% - 1px) 13%,transparent 13%,transparent calc(45% - 1px),#d8d8de calc(45% - 1px) 45%,transparent 45%,transparent calc(72% - 1px),#d8d8de calc(72% - 1px) 72%,transparent 72%);background-size:100% 100%,100% 58%;background-repeat:no-repeat}
+.ihd{display:grid;grid-template-columns:13fr 32fr 27fr 28fr;font-size:12px;font-weight:700;color:var(--mu);padding:4px 2px}
 .ir{padding:6px 0 12px;border-bottom:1px solid var(--ln)}
 .ir .cap{font-size:12px;color:var(--mu);margin-bottom:4px}
 .ia{display:flex;gap:6px;margin-top:6px}.ia .btn{min-height:44px;font-size:14px}
@@ -236,10 +244,11 @@ textarea.out{width:100%;min-height:200px;margin-top:8px;padding:12px;border:1.5p
 .pad .row{display:flex;gap:8px;margin-top:10px}.pad .row .btn{flex:1}
 </style>
 <div class="pad" id="pad" role="dialog" aria-modal="true" aria-labelledby="padT"><div><h3 id="padT">Écrire à la main</h3>
-<div class="tools" id="padTools"><button data-tool="pen" aria-pressed="true">Crayon</button><button data-tool="eraser" aria-pressed="false">Gomme</button><button data-undo>↶ Annuler le trait</button><button id="padKb">Clavier</button><button id="padClr">Tout effacer</button></div>
+<div class="tools" id="padTools"><button data-tool="pen" aria-pressed="true">Crayon</button><button data-tool="e12" aria-pressed="false">Gomme fine</button><button data-tool="e28" aria-pressed="false">Gomme moyenne</button><button data-tool="e60" aria-pressed="false">Grosse gomme</button><button data-undo>↶ Annuler le trait</button><button id="padKb">Clavier</button><button id="padClr">Tout effacer</button></div>
 <canvas class="ink" id="padC"></canvas><textarea id="padTx" hidden placeholder="Écris ta note au clavier"></textarea>
 <div class="row"><button class="btn" id="padNo">Fermer sans enregistrer</button><button class="btn k" id="padOk">Enregistrer</button></div></div></div>
 <div class="pad" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT"><div style="max-width:440px"><h3 id="askT">Effacer ?</h3><p class="sample" id="askS">Cette action ne peut pas être annulée.</p><div class="row"><button class="btn" id="askN">Non, garder</button><button class="btn" id="askY" style="background:var(--red);color:#fff">Effacer</button></div></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div><div id="ecur"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -316,7 +325,7 @@ const micBtn=(k,big,lbl)=>{const on=rec&&rec.k===k;return`<button class="mic ${b
 const audList=k=>`<div class="auds">${(P.aud[k]||[]).map((a,i)=>`<span class="au"><span class="lbl">Note ${i+1} · ${mmss(a.d)}</span><audio controls preload="metadata" data-aud="${esc(a.id)}" data-up="${a.up?1:""}"></audio><button data-del="${esc(k)}" data-i="${i}" aria-label="Supprimer la note ${i+1}">Supprimer</button></span>`).join("")}</div>`;
 const idb=new Promise(res=>{try{const q=indexedDB.open("ir-fs-audio",1);q.onupgradeneeded=()=>q.result.createObjectStore("a");q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
 const idbDo=(m,...a)=>idb.then(db=>db&&new Promise(r=>{try{const t=db.transaction("a",m==="get"?"readonly":"readwrite").objectStore("a")[m](...a);t.onsuccess=()=>r(t.result);t.onerror=()=>r(null)}catch(e){r(null)}}));
-function refreshMic(k){if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()}
+function refreshMic(k){if($("#sheet").classList.contains("show")&&$("#sheet")._k)notesSheet($("#sheet")._k);if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()}
 async function micClick(k){
   if(rec){const r=rec;rec=null;clearInterval(r.iv);
     const d=Math.max(1,(Date.now()-r.t0)/1000),list=P.aud[r.k]=P.aud[r.k]||[],id=P.id+"|"+r.k+"|"+Date.now();
@@ -339,7 +348,7 @@ function head(t,s){$("#hT").textContent=t;$("#hS").textContent=s;$("#back").clas
     const dot=c=>`<i class="${c}"></i>`;
     nv.innerHTML=[["q","Questions",dot(t2.red?"r":t2.blue?"b":"g")+(t2.green+t2.na)+"/"+F.length],["m","Mesures",dot(!P.rooms.length?"":rOk===P.rooms.length?"g":"r")+P.rooms.length+" pièce"+(P.rooms.length>1?"s":"")],["s","Vérifier",dot(P.fini&&!isDirty(P)?"g":miss?"r":"b")+(P.fini&&!isDirty(P)?"Envoyée":miss?miss+" manque"+(miss>1?"nt":""):"Prête")]].map(([v,l,x])=>`<button data-sv="${v}" ${view===v?'aria-current="page"':""}>${l} · ${x}</button>`).join("")}
   requestAnimationFrame(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px"))}
-function go(v){view=v;render();window.scrollTo(0,0)}
+function go(v){view=v;$("#sheet").classList.remove("show");render();window.scrollTo(0,0)}
 
 function home(){
   head("Formulaire de saisie","Terrain · fonctionne hors ligne");
@@ -380,7 +389,7 @@ function questions(){
   const list=F.filter(f=>{const s=st(P,f);return filt==="all"||(filt==="blue"&&s==="blue")||(filt==="red"&&s==="red")||(filt==="done"&&(s==="green"||s==="na"))});
   app.innerHTML=`<div class="tabs" role="group">${[["all","Tout ("+F.length+")"],["blue","À valider ("+t.blue+")"],["red","À remplir ("+t.red+")"],["done","Faites ("+(t.green+t.na)+")"]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${filt===k}">${l}</button>`).join("")}</div>
   ${DEV()==="cell"&&list.length?(qi=Math.min(qi,list.length-1),`<div id="cards">${card(list[qi])}</div><div class="qnav"><button class="btn" data-qn="-1" ${qi?"":"disabled"}>‹ Préc.</button><span>${qi+1} / ${list.length}</span>${qi<list.length-1?`<button class="btn k" data-qn="1">Suivante ›</button>`:`<button class="btn k" data-v="m">Mesures ›</button>`}</div>`):`<div id="cards">${list.map(card).join("")||'<p class="sample">Rien dans cette liste. Beau travail.</p>'}</div>
-  <button class="btn k" data-v="m" style="margin-top:18px;width:100%">Passer aux mesures ›</button>`}${fab("g:fiche")}`;
+  <button class="btn k" data-v="m" style="margin-top:18px;width:100%">Passer aux mesures ›</button>`}${fab("s:q")}`;
 }
 function rerender(id,popO){
   const f=F.find(x=>x.id===id),el=$("#c-"+id); if(!el)return;
@@ -389,7 +398,7 @@ function rerender(id,popO){
   const t=tally(P),tb=app.querySelectorAll(".tabs button");
   if(tb.length){tb[1].textContent=`À valider (${t.blue})`;tb[2].textContent=`À remplir (${t.red})`;tb[3].textContent=`Faites (${t.green+t.na})`}
 }
-const fmt=r=>{const d=(f,i)=>f===""?"—":`${f}′${i!==""&&i!=="0"?` ${i}″`:""}`;return`${d(r.lf,r.li)} × ${d(r.wf,r.wi)}`};
+const fmt=r=>{const d=(f,i)=>f===""?"—":`${+f}′${i!==""&&+i?` ${+i}″`:""}`;return`${d(r.lf,r.li)} × ${d(r.wf,r.wi)}`};
 const area=r=>r.lf===""||r.wf===""?0:((+r.lf)+(+(r.li||0))/12)*((+r.wf)+(+(r.wi||0))/12);
 function newRoom(){
   const used=P.rooms.map(r=>r.name),last=P.rooms[P.rooms.length-1];
@@ -398,32 +407,51 @@ function newRoom(){
   P.rooms.push({id:"r"+Date.now(),name:nm,lvl:last?last.lvl:"RDC",floor:last?last.floor:"",lf:"",li:"",wf:"",wi:"",desc:"",raw:""});room=P.rooms.length-1;cur="lf";save();
 }
 const nextCh=r=>"Chambre "+(P.rooms.filter(x=>x!==r&&/^chambre/i.test(x.name)).length+1);
-const fab=k=>`<div class="fab">${micBtn(k,0,"")}<button class="mic" data-pad="${esc(k)}" aria-label="Écrire à la main">${PEN}</button></div>`;
+const NOTE='<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>';
+const allNotes=p=>{const ks=new Set([...Object.keys(p.aud).filter(k=>(p.aud[k]||[]).length),...Object.keys(p.ink),...Object.keys(p.kt||{})]);return[...ks]};
+const fab=k=>{const n=allNotes(P).reduce((s,x)=>s+(P.aud[x]||[]).length+(P.ink[x]?1:0)+(P.kt&&P.kt[x]?1:0),0);return`<div class="fab"><button class="mic nb" data-notes="${esc(k)}" aria-label="Voir les notes">${NOTE}${n?`<b>${n}</b>`:""}</button>${micBtn(k,0,"")}<button class="mic" data-pad="${esc(k)}" aria-label="Écrire à la main">${PEN}</button></div>`};
+function notesSheet(k){const sh=$("#sheet");const ks=allNotes(P);const one=x=>`${audList(x)}${inkThumb(x)}${P.kt&&P.kt[x]?`<div class="ktxt">${esc(P.kt[x])}</div>`:""}`;
+  const here=ks.includes(k)?one(k):'<p class="sample">Aucune note ici pour l’instant. Le micro et le crayon juste en dessous enregistrent ici.</p>';
+  const others=ks.filter(x=>x!==k);
+  sh.innerHTML=`<h3><span>Notes · ${esc(itemName(P,k).replace("Note generale","Notes générales").replace("Verifier","Vérifier"))}</span><button class="btn" data-shx>Fermer</button></h3>${here}${others.length?`<div class="grp">Autres notes de cette fiche</div>${others.map(x=>`<div class="grp" style="margin-top:8px;color:var(--ink)">${esc(itemName(P,x))}</div>${one(x)}`).join("")}`:""}`;
+  sh.classList.add("show");sh._k=k}
+$("#sheet").addEventListener("click",e=>{const b=e.target.closest("button,img[data-pad]");if(!b)return;if(b.hasAttribute("data-shx")){$("#sheet").classList.remove("show");if(view==="m")render();return}
+  if(b.dataset.del){const k=b.dataset.del,i=+b.dataset.i;ask("Supprimer la note vocale "+(i+1)+" ?").then(ok=>{if(!ok)return;const l=P.aud[k]||[],a=l.splice(i,1)[0];if(a)idbDo("delete",a.id);save();notesSheet($("#sheet")._k);render()});return}
+  if(b.dataset.pad){$("#sheet").classList.remove("show");openPad(b.dataset.pad);return}
+  if(b.dataset.dk){key(b.dataset.dk);const nb=$("#sheet").querySelector(`[data-dk="${CSS.escape(b.dataset.dk)}"]`);if(nb){nb.classList.add("hit");setTimeout(()=>nb.classList.remove("hit"),160)}return}
+  if(b.dataset.bx){cur=b.dataset.bx;fresh=true;dimSheet();return}});
+new MutationObserver(()=>{$("#sheet").querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(b=>{if(b)au.src=URL.createObjectURL(b)})});$("#sheet").querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(d=>{if(d)im.src=d})})}).observe($("#sheet"),{childList:true,subtree:true});
 const modeBar=()=>`<div class="mode" role="group"><button data-mode="pad" aria-pressed="${!D.mode||D.mode==="pad"}">Pavé numérique</button><button data-mode="lines" aria-pressed="${D.mode==="lines"}">Lignes à taper</button><button data-mode="ink" aria-pressed="${D.mode==="ink"}">Manuscrit (crayon)</button></div>`;
 function inkLines(){
-  app.innerHTML=modeBar()+`<p class="sample">Écris chaque pièce à la main sur sa ligne, comme sur le FS papier. Le crayon écrit, le doigt fait défiler. Pince pour zoomer. Les lignes seront transcrites ensuite.</p>
-  <div class="tools" id="inkTools"><button data-tool="pen" aria-pressed="${inkTool==="pen"}">Crayon</button><button data-tool="eraser" aria-pressed="${inkTool==="eraser"}">Gomme</button><button data-undo>↶ Annuler le trait</button><button data-mode="lines">Clavier (lignes à taper)</button></div>
-  <div class="ihd"><span>Niveau</span><span>Pièce</span><span>Description</span><span>Dimensions</span><span>Plancher</span></div>
-  ${P.rooms.map((r,i)=>`<div class="ir"><div class="cap">${esc(r.name)}${hasDim(r)?" · "+esc(r.raw||fmt(r)):""}</div><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas><div class="ia">${micBtn("r:"+r.id)}<button class="btn" data-iclr="r:${r.id}">Effacer la ligne</button><button class="btn" data-lx="${i}">Supprimer la pièce</button></div>${audList("r:"+r.id)}</div>`).join("")}
-  <button class="btn k" data-addline style="margin-top:12px;width:100%">+ Ligne</button>`;
+  app.innerHTML=modeBar()+`<p class="sample">Écris chaque pièce à la main, comme sur le FS papier : niveau, pièce, dimensions et plancher en haut, description en bas. Le crayon écrit, le doigt fait défiler.</p>
+  <div class="tools" id="inkTools">${toolBtns()}<button data-mode="lines">Clavier (lignes à taper)</button></div>
+  <div class="ihd"><span>Niveau</span><span>Pièce</span><span>Dimensions</span><span>Plancher</span></div>
+  ${P.rooms.map((r,i)=>`<div class="ir"><div class="cap">${esc([r.lvl,r.name,hasDim(r)?r.raw||fmt(r):"",flTxt(r),r.desc].filter(Boolean).join(" · "))}${hasDim(r)||r.floor?" (déjà saisi)":""}</div><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas><div class="ia">${micBtn("r:"+r.id)}<button class="btn" data-iclr="r:${r.id}">Effacer la ligne</button><button class="btn" data-lx="${i}">Supprimer la pièce</button></div>${audList("r:"+r.id)}</div>`).join("")}
+  <button class="btn k" data-addline style="margin-top:12px;width:100%">+ Ligne</button>${fab("s:m")}`;
   app.querySelectorAll("canvas[data-strip]").forEach(c=>initInk(c,c.dataset.strip));
 }
+const ROOMS_L=["Salon","Cuisine","Salle à manger","Chambre principale","Chambre 1","Chambre 2","Chambre 3","Chambre 4","Salle de bain","Salle d’eau","Bureau","Salle familiale","Salle de lavage","Hall d’entrée","Vestibule","Walk-in","Rangement","Atelier","Verrière","Garage"];
+const flTxt=r=>r.floor==="Autre"&&r.floorTxt?r.floorTxt:r.floor;
 function lines(){
-  const o=(a,v)=>a.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
-  app.innerHTML=modeBar()+`<p class="sample">Écris directement dans les cases, au clavier ou à la main avec le crayon. Dimensions : 10x12, 10'6 x 12 ou 1012.</p>
-  <div class="lhd"><span>Niveau</span><span>Pièce</span><span>Description</span><span>Dimensions</span><span>Plancher</span><span></span></div>
-  ${P.rooms.map((r,i)=>`<div class="lr" data-ri="${i}"><input data-lf="lvl" list="dl-l" value="${esc(r.lvl)}" aria-label="Niveau" placeholder="Niveau"><input data-lf="name" list="dl-r" value="${esc(r.name)}" aria-label="Pièce" placeholder="Pièce"><input class="dsc" data-lf="desc" value="${esc(r.desc)}" aria-label="Description" placeholder="Ex. mur rose, grande fenêtre"><input data-lf="dims" class="${hasDim(r)||hasAud(r)?"":"bad"}" value="${esc(r.raw||(r.lf!==""?fmt(r):""))}" aria-label="Dimensions" placeholder="10 x 12"><input data-lf="floor" list="dl-f" value="${esc(r.floor)}" aria-label="Plancher" placeholder="Plancher"><span class="la">${micBtn("r:"+r.id)}<button class="x" data-lx="${i}" aria-label="Supprimer la pièce">Suppr.</button></span>${audList("r:"+r.id)}</div>`).join("")}
+  const fo=v=>`<option value="">Plancher…</option>`+FLOOR.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+  app.innerHTML=modeBar()+`<p class="sample">Comme les lignes du FS. Touche les dimensions pour ouvrir le pavé numérique. Tout ce que tu entres ici est partagé avec le pavé et le manuscrit.</p>
+  <div class="lhd"><span>Niveau</span><span>Pièce</span><span>Dimensions</span><span>Plancher</span><span></span></div>
+  ${P.rooms.map((r,i)=>`<div class="lr" data-ri="${i}"><div class="l1"><input data-lf="lvl" list="dl-l" value="${esc(r.lvl)}" aria-label="Niveau" placeholder="Niv."><input data-lf="name" list="dl-r" value="${esc(r.name)}" aria-label="Pièce" placeholder="Pièce"><button class="dimb ${hasDim(r)||hasAud(r)||hasInk(r)?"":"bad"}" data-dimr="${i}">${hasDim(r)?esc(r.raw||fmt(r)):"Mesures…"}</button><select data-lf="floor" aria-label="Plancher">${fo(r.floor)}</select><span class="la">${micBtn("r:"+r.id)}<button class="x" data-lx="${i}" aria-label="Supprimer la pièce">Suppr.</button></span></div>
+   <div class="l2">${r.floor==="Autre"?`<input data-lf="floorTxt" value="${esc(r.floorTxt||"")}" placeholder="Préciser le plancher" style="margin-bottom:6px">`:""}<input class="dsc" data-lf="desc" value="${esc(r.desc)}" aria-label="Description" placeholder="Description (ex. mur rose, grande fenêtre)"></div>${audList("r:"+r.id)}${hasInk(r)?`<p class="hint">Cette pièce a aussi une ligne manuscrite.</p>`:""}</div>`).join("")}
   <button class="btn k" data-addline style="margin-top:12px;width:100%">+ Ligne</button>
-  <datalist id="dl-l">${LVL.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><datalist id="dl-r">${ROOMS.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><datalist id="dl-f">${FLOOR.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
+  <datalist id="dl-l">${["RDC","1er","2e","3e","SS"].map(n=>`<option value="${n}">`).join("")}</datalist><datalist id="dl-r">${ROOMS_L.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>${fab("s:m")}`;
 }
+const dimEditor=(r,attr)=>{const bx=(k,v,ph,lbl)=>`<button class="bx ${cur===k?"cur":""} ${pulse===k?"pulse":""}" data-bx="${k}"><b class="${v===""?"e":""}">${v===""?ph:v}${k[1]==="f"?"′":"″"}</b><small>${lbl}</small></button>`;const a=area(r);
+  return`<div class="boxes">${bx("lf",r.lf,"00","Longueur · pieds")}${bx("li",r.li,"0","pouces")}<span class="by">×</span>${bx("wf",r.wf,"00","Largeur · pieds")}${bx("wi",r.wi,"0","pouces")}</div>
+   <div class="area">${a?`${fmt(r)} · ${a.toFixed(0)} pi²`:"Ordre : pieds, pouces, pieds, pouces. Toujours 2 chiffres pour les pieds (0 7 = 7′)."}</div>
+   <div class="kp">${["7","8","9","⌫","4","5","6","C","1","2","3","0"].map(k=>`<button class="${/\d/.test(k)?"":"f"}" ${attr}="${k}">${k==="⌫"?"⌫ Corriger":k==="C"?"Effacer":k}</button>`).join("")}<button class="f" ${attr}="prev" style="grid-column:span 2">← Case précédente</button><button class="f" ${attr}="nextbox" style="grid-column:span 2">Case suivante →</button></div>`};
 function mesures(){
   head(P.addr,"Mesures des pièces");
   if(!P.rooms.length)newRoom();
   if(D.mode==="lines")return lines();
   if(D.mode==="ink")return inkLines();
   room=Math.min(room,P.rooms.length-1);const r=P.rooms[room];
-  const a=area(r),lvlOther=r.lvl&&!LVL.includes(r.lvl),nmOther=!!r.name&&!ROOMS.includes(r.name)&&!/^Chambre \d/.test(r.name);
-  const bx=(k,v,ph,lbl)=>`<button class="bx ${cur===k?"cur":""} ${pulse===k?"pulse":""}" data-bx="${k}"><b class="${v===""?"e":""}">${v===""?ph:v}${k[1]==="f"?"′":"″"}</b><small>${lbl}</small></button>`;
+  const lvlOther=r.lvl&&!LVL.includes(r.lvl),nmOther=!!r.name&&!ROOMS.includes(r.name)&&!/^Chambre \d/.test(r.name);
   app.innerHTML=modeBar()+`<div class="ms"><div class="rooms">${P.rooms.map((x,i)=>`<button class="rm ${i===room?"cur":""} ${roomOk(x)?"":"bad"}" data-r="${i}"><b>${esc((x.lvl?x.lvl+" · ":"")+(x.name||"Sans nom"))}</b><span>${esc(roomTxt(x))}</span></button>`).join("")}<button class="rm" data-r="new"><b>+ Pièce</b><span>Ajouter</span></button></div>
   <div class="ed">
    <label class="l">1 · Étage</label><div class="seg" data-g="lvl">${LVL.map(n=>`<button aria-pressed="${r.lvl===n}" data-val="${esc(n)}">${n}</button>`).join("")}<button data-val="__autre" aria-pressed="${lvlOther}">Autre…</button></div>
@@ -432,39 +460,44 @@ function mesures(){
    <input class="ds" id="rn" data-rn value="${esc(r.name)}" aria-label="Nom de la pièce" placeholder="Nom de la pièce (ex. Verrière, Walk-in, Cabanon)" style="margin-top:8px">
    <label class="l" for="ds">3 · Description (pour différencier les pièces)</label><input class="ds" id="ds" data-desc value="${esc(r.desc)}" placeholder="Ex. lit bleu, mur rose, grande fenêtre">
    <label class="l">4 · Dimensions · touche une case pour la corriger</label>
-   <div class="boxes">${bx("lf",r.lf,"00","Longueur · pieds")}${bx("li",r.li,"0","pouces")}<span class="by">×</span>${bx("wf",r.wf,"00","Largeur · pieds")}${bx("wi",r.wi,"0","pouces")}</div>
-   <div class="area">${a?`${fmt(r)} · ${a.toFixed(0)} pi²`:"Ex. : 1 0 1 2 = 10′ × 12′ · 7, + pouces, 1 0, puis 1 0 = 7′ 10″ × 10′"}</div>
-   <div class="kp">${["7","8","9","⌫","4","5","6","po","1","2","3","×"].map(k=>`<button class="${/\d/.test(k)?"":"f"}" data-k="${k}">${k==="po"?"+ pouces":k==="×"?"Largeur →":k==="⌫"?"⌫ Corriger":k}</button>`).join("")}<button class="f" data-k="C">Effacer</button><button data-k="0">0</button><button class="ok" data-k="next" style="grid-column:span 2">Pièce suivante ›</button></div>
-   <p class="hint">Les pieds passent tout seuls à la largeur après 2 chiffres. « + pouces » ajoute des pouces à la mesure en cours.</p>
+   ${dimEditor(r,"data-k")}
    <label class="l">5 · Revêtement de plancher</label><div class="seg" data-g="floor">${FLOOR.map(n=>`<button aria-pressed="${r.floor===n}" data-val="${esc(n)}">${n}</button>`).join("")}</div>
    ${r.floor==="Autre"?`<input class="ds" data-fo value="${esc(r.floorTxt||"")}" placeholder="Préciser le plancher" style="margin-top:8px">`:""}
+   <button class="btn k" data-k="next" style="margin-top:18px;width:100%;min-height:56px">Pièce suivante ›</button>
    <label class="l">Notes de la pièce</label>${audList("r:"+r.id)}${inkThumb("r:"+r.id)}${P.kt&&P.kt["r:"+r.id]?`<div class="ktxt">${esc(P.kt["r:"+r.id])}</div>`:""}
    <p class="hint">Les boutons ronds en bas à droite dictent ou écrivent une note pour cette pièce. Une pièce dictée compte comme faite : l’audio sera transcrit ensuite.</p>
    <button class="btn" data-a="delr" style="margin-top:18px">Supprimer cette pièce</button>
   </div></div>${fab("r:"+r.id)}`;
   pulse=null;
 }
+let dimRoom=-1;
+const sheetDims=()=>$("#sheet").classList.contains("show")&&dimRoom>=0&&!$("#sheet")._k;
+function dimSheet(){const sh=$("#sheet"),r=P.rooms[dimRoom];if(!r){sh.classList.remove("show");return}
+  sh._k=null;sh.innerHTML=`<h3><span>Dimensions · ${esc([r.lvl,r.name].filter(Boolean).join(" · ")||"pièce")}</span><button class="btn k" data-shx>OK</button></h3>${dimEditor(r,"data-dk")}`;sh.classList.add("show");pulse=null}
 const ORDER=["lf","li","wf","wi"];
 let pulse=null,fresh=false,lvlAsk=false;
+function afterKey(){if(sheetDims()){dimSheet();const r=P.rooms[dimRoom],b=app.querySelector(`[data-dimr="${dimRoom}"]`);if(b){b.textContent=hasDim(r)?r.raw||fmt(r):"Mesures…";b.classList.toggle("bad",!hasDim(r))}}else mesures()}
 function key(k){
-  const r=P.rooms[room];
+  const r=sheetDims()?P.rooms[dimRoom]:P.rooms[room];
   if(k==="next"){if(!roomOk(r)){toast(!hasDim(r)?"Il manque une dimension (ou dicte la pièce)":"Choisis l’étage et le plancher");return}if(room<P.rooms.length-1){room++;cur="lf"}else newRoom();save();mesures();window.scrollTo(0,0);return}
-  if(k==="C"){if(!hasDim(r))return;ask("Effacer les mesures de "+(r.name||"cette pièce")+" ?").then(ok=>{if(ok){r.lf=r.li=r.wf=r.wi="";r.raw="";cur="lf";save();mesures()}});return}
-  if(k==="×"){cur="wf";fresh=true}
-  else if(k==="po"){cur=(cur==="lf"||cur==="li"||(cur==="wf"&&r.wf===""))?"li":"wi";fresh=true}
-  else if(k==="⌫"){if(r[cur]!==""&&!fresh)r[cur]=r[cur].slice(0,-1);else{let i=ORDER.indexOf(cur);while(i>=0&&r[ORDER[i]]==="")i--;if(i>=0){cur=ORDER[i];r[cur]=r[cur].slice(0,-1)}else cur="lf"}fresh=false}
+  if(k==="C"){if(!hasDim(r))return;ask("Effacer les mesures de "+(r.name||"cette pièce")+" ?").then(ok=>{if(ok){r.lf=r.li=r.wf=r.wi="";r.raw="";cur="lf";save();afterKey()}});return}
+  const i=ORDER.indexOf(cur);
+  if(k==="nextbox"){cur=ORDER[Math.min(3,i+1)];fresh=true}
+  else if(k==="prev"){cur=ORDER[Math.max(0,i-1)];fresh=true}
+  else if(k==="⌫"){if(r[cur]!==""&&!fresh)r[cur]=r[cur].slice(0,-1);else if(i>0){cur=ORDER[i-1];r[cur]=r[cur].slice(0,-1)}fresh=false}
   else{
     if(fresh){r[cur]="";fresh=false}
     pulse=cur;
-    if(cur==="lf"||cur==="wf"){if(r[cur].length<2)r[cur]+=k;else r[cur]=k;if(r[cur].length===2&&cur==="lf")cur="wf"}
-    else{const nx=cur==="li"?"wf":"wi",v=r[cur];
-      if(v===""){r[cur]=k;if(k!=="1"){cur=nx;fresh=nx==="wf"&&r.wf!==""}}
-      else if(v==="1"&&(k==="0"||k==="1")){r[cur]="1"+k;cur=nx;fresh=nx==="wf"&&r.wf!==""}
-      else if(cur==="li"){cur="wf";r.wf=k;pulse="wf"}
+    const adv=()=>{const j=ORDER.indexOf(cur);if(j<3){cur=ORDER[j+1];fresh=r[cur]!==""}};
+    if(cur[1]==="f"){if(r[cur].length>=2)r[cur]="";r[cur]+=k;if(r[cur].length===2)adv()}
+    else{const v=r[cur];
+      if(v===""){r[cur]=k;if(k!=="1")adv()}
+      else if(v==="1"&&(k==="0"||k==="1")){r[cur]="1"+k;adv()}
+      else if(v==="1"&&cur!=="wi"){adv();r[cur]=k;fresh=false;pulse=cur}
       else r[cur]=k;
     }
   }
-  r.raw="";save();mesures();
+  r.raw="";save();afterKey();
 }
 function check(){
   head(P.addr,"Vérifier et envoyer");
@@ -478,6 +511,7 @@ function check(){
   :`<div class="done"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46"/><path d="M28 50l13 13 27-29"/></svg><h2>Tout est complet</h2><p class="sample">${P.fini?"Fiche terminée.":"Touche Terminer : la fiche part dès qu’il y a du réseau, puis Claude la classe dans le Drive et fait la tâche Monday."}</p>${P.fini?"":'<button class="btn g" data-a="fin" style="min-width:240px">Terminer et envoyer</button>'}</div>`;
   const na=Object.values(P.aud).reduce((s,a)=>s+a.length,0)+Object.keys(P.ink).length;
   if(na)app.innerHTML+=`<div class="ln b" style="margin-top:12px"><div><b>${na} note${na>1?"s":""} vocale${na>1?"s":""} ou manuscrite${na>1?"s":""} à transcrire</b><div class="w">Chaque note est liée à sa question ou à sa pièce. Elles partent avec le FS et Claude les transcrit pour compléter les cases.</div></div></div>`;
+  app.innerHTML+=fab("s:s");
   app.innerHTML+=`<details><summary>Résumé du FS (à copier)</summary><textarea class="out" readonly>${esc(summary())}</textarea><button class="btn k" data-a="copy" style="margin-top:8px">Copier</button></details>
   <details><summary>Champs obligatoires (réglage)</summary><div class="req">${F.map(f=>`<label><input type="checkbox" data-rq="${f.id}" ${D.req.includes(f.id)?"checked":""}>${esc(f.t)}</label>`).join("")}</div></details>`;
 }
@@ -492,6 +526,7 @@ function summary0(){
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>';
 const inkThumb=k=>P.ink[k]?`<img class="inkth" data-inkimg="${esc(P.ink[k])}" data-pad="${esc(k)}" alt="Note manuscrite">`:"";
 let penSeen=false,inkTool="pen",lastInk=null;
+const toolBtns=()=>`<button data-tool="pen" aria-pressed="${inkTool==="pen"}">Crayon</button>${[["e12","Gomme fine"],["e28","Gomme moyenne"],["e60","Grosse gomme"]].map(([v,l])=>`<button data-tool="${v}" aria-pressed="${inkTool===v}">${l}</button>`).join("")}<button data-undo>↶ Annuler le trait</button>`;
 function initInk(c,k,src){
   const w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;
   const x=c.getContext("2d");x.scale(dpr,dpr);x.lineCap=x.lineJoin="round";x.strokeStyle="#16245c";
@@ -505,13 +540,15 @@ function initInk(c,k,src){
     c.setPointerCapture(e.pointerId);lastInk=c;hist.push(x.getImageData(0,0,c.width,c.height));if(hist.length>20)hist.shift();const r=c.getBoundingClientRect();last={x:e.clientX-r.left,y:e.clientY-r.top}});
   c.addEventListener("pointermove",e=>{if(!last||(e.pointerType==="touch"&&penSeen))return;const r=c.getBoundingClientRect();
     for(const ev of(e.getCoalescedEvents?e.getCoalescedEvents():[e])){const p={x:ev.clientX-r.left,y:ev.clientY-r.top};
-      const er=inkTool==="eraser";x.globalCompositeOperation=er?"destination-out":"source-over";x.lineWidth=er?24:ev.pointerType==="pen"?.8+(ev.pressure||.5)*2.6:2;x.beginPath();x.moveTo(last.x,last.y);x.lineTo(p.x,p.y);x.stroke();last=p}dirty=true});
+      const er=inkTool!=="pen";x.globalCompositeOperation=er?"destination-out":"source-over";x.lineWidth=er?+inkTool.slice(1):ev.pointerType==="pen"?.8+(ev.pressure||.5)*2.6:2;x.beginPath();x.moveTo(last.x,last.y);x.lineTo(p.x,p.y);x.stroke();last=p}dirty=true});
   const end=()=>{if(!last)return;last=null;if(dirty&&c.dataset.strip){dirty=false;persist(k,exportInk(c,1))}};
-  c.addEventListener("pointerup",end);c.addEventListener("pointercancel",()=>{last=null});
+  c.addEventListener("pointerup",e=>{end();$("#ecur").style.display="none"});c.addEventListener("pointerleave",()=>{$("#ecur").style.display="none"});
+  c.addEventListener("pointermove",e=>{const ec=$("#ecur");if(inkTool==="pen"||(e.pointerType==="touch"&&penSeen)){ec.style.display="none";return}const z=+inkTool.slice(1);ec.style.width=ec.style.height=z+"px";ec.style.left=e.clientX+"px";ec.style.top=e.clientY+"px";ec.style.display="block"});c.addEventListener("pointercancel",()=>{last=null});
 }
 function exportInk(c,strip){const o=document.createElement("canvas");o.width=c.width;o.height=c.height;const x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,o.width,o.height);
-  if(strip){x.strokeStyle="#c8c8d0";x.lineWidth=2;x.fillStyle="#8a8a92";x.font=(18*(o.width/c.clientWidth))+"px sans-serif";const cols=[[0,"Niveau"],[.12,"Pièce"],[.32,"Description"],[.6,"Dimensions"],[.8,"Plancher"]];
-    cols.forEach(([f,l])=>{const X=f*o.width;if(f){x.beginPath();x.moveTo(X,0);x.lineTo(X,o.height);x.stroke()}x.fillText(l,X+8,22*(o.width/c.clientWidth))})}
+  if(strip){const sc=o.width/c.clientWidth,H=o.height*.58;x.strokeStyle="#c8c8d0";x.lineWidth=2;x.fillStyle="#8a8a92";x.font=(16*sc)+"px sans-serif";
+    [[0,"Niveau"],[.13,"Pièce"],[.45,"Dimensions"],[.72,"Plancher"]].forEach(([f,l])=>{const X=f*o.width;if(f){x.beginPath();x.moveTo(X,0);x.lineTo(X,H);x.stroke()}x.fillText(l,X+8,18*sc)});
+    x.beginPath();x.moveTo(0,H);x.lineTo(o.width,H);x.stroke();x.fillText("Description",8,H+18*sc)}
   x.drawImage(c,0,0);return o.toDataURL("image/png")}
 async function persist(k,d){const id=P.id+"|ink|"+k;await idbDo("put",d,id);P.ink[k]=id;P.inkV[k]=Date.now();save()}
 let padK=null;
@@ -520,7 +557,7 @@ function openPad(k){padK=k;const f=k.startsWith("q:")?F.find(x=>x.id===k.slice(2
   const c=$("#padC"),n=c.cloneNode();n.hidden=false;c.replaceWith(n);P.kt=P.kt||{};$("#padTx").value=P.kt[k]||"";$("#padTx").hidden=true;$("#padKb").textContent="Clavier";initInk(n,k);lastInk=n;}
 $("#padClr").addEventListener("click",()=>ask("Tout effacer dans cette note ?").then(ok=>{if(ok){$("#padC")._clear();$("#padTx").value=""}}));
 $("#padKb").addEventListener("click",()=>{const t=$("#padTx"),c=$("#padC");const kb=t.hidden;t.hidden=!kb;c.hidden=kb;$("#padKb").textContent=kb?"Crayon / dessin":"Clavier";if(kb)t.focus()});
-$("#padTools").addEventListener("click",e=>{const b=e.target.closest("[data-tool],[data-undo]");if(!b)return;if(b.dataset.tool){inkTool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tool===inkTool))}else{const c=$("#padC");c._undo&&c._undo()}});
+$("#padTools").addEventListener("click",e=>{const b=e.target.closest("[data-tool],[data-undo]");if(!b)return;if(b.dataset.tool){inkTool=b.dataset.tool;$("#ecur").style.display="none";document.querySelectorAll("[data-tool]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tool===inkTool))}else{const c=$("#padC");c._undo&&c._undo()}});
 $("#padNo").addEventListener("click",()=>{$("#pad").classList.remove("show");padK=null});
 $("#padOk").addEventListener("click",async()=>{const k=padK;$("#pad").classList.remove("show");if(!k)return;P.kt=P.kt||{};const tx=$("#padTx").value.trim();if(tx)P.kt[k]=tx;else delete P.kt[k];await persist(k,exportInk($("#padC"),0));toast("Note enregistrée");if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()});
 new MutationObserver(()=>app.querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(b=>{if(b)au.src=URL.createObjectURL(b);else{const s=document.createElement("span");s.className="lbl";s.textContent=au.dataset.up?"(enregistrée sur un autre appareil)":"(audio introuvable)";au.replaceWith(s)}})})).observe(app,{childList:true,subtree:true});
@@ -532,11 +569,13 @@ app.addEventListener("click",e=>{
   if(b.dataset.pad){openPad(b.dataset.pad);return}
   if(b.dataset.iclr){const k=b.dataset.iclr;ask("Effacer cette ligne écrite à la main ?").then(ok=>{if(!ok)return;const c=app.querySelector(`canvas[data-strip="${CSS.escape(k)}"]`);if(c)c._clear();if(P.ink[k])idbDo("delete",P.ink[k]);delete P.ink[k];delete P.inkV[k];save()});return}
   if(b.dataset.mic){micClick(b.dataset.mic);return}
+  if(b.dataset.notes){notesSheet(b.dataset.notes);return}
+  if(b.dataset.dimr!==undefined){dimRoom=+b.dataset.dimr;cur="lf";fresh=P.rooms[dimRoom].lf!=="";dimSheet();return}
   if(b.dataset.play){play(b.dataset.play,+b.dataset.i);return}
   if(b.dataset.del){const k=b.dataset.del,i=+b.dataset.i;ask("Supprimer la note vocale "+(i+1)+" ?").then(ok=>{if(!ok)return;const l=P.aud[k]||[],a=l.splice(i,1)[0];if(a&&!a.demo)idbDo("delete",a.id);save();refreshMic(k);toast("Note supprimée")});return}
   if(b.dataset.mode){D.mode=b.dataset.mode;store();mesures();return}
   if(b.dataset.bx){cur=b.dataset.bx;fresh=true;mesures();return}
-  if(b.dataset.tool){inkTool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tool===inkTool));return}
+  if(b.dataset.tool){inkTool=b.dataset.tool;$("#ecur").style.display="none";document.querySelectorAll("[data-tool]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tool===inkTool));return}
   if(b.hasAttribute("data-undo")){if(lastInk&&lastInk._undo)lastInk._undo();return}
   if(b.hasAttribute("data-addline")){newRoom();mesures();if(D.mode==="ink"){const cs=app.querySelectorAll(".ir");cs[cs.length-1].scrollIntoView({block:"center"});return}const ins=app.querySelectorAll(".lr");const last=ins[ins.length-1];if(last)last.querySelector("[data-lf=name]").focus();return}
   if(b.dataset.lx){const i=+b.dataset.lx,r=P.rooms[i];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(i,1);room=0;save();mesures()});return}
@@ -582,7 +621,7 @@ app.addEventListener("input",e=>{
   if(e.target.matches("[data-lv]")){P.rooms[room].lvl=e.target.value;save()}
   if(e.target.matches("[data-fo]")){P.rooms[room].floorTxt=e.target.value;save()}
   const lf=e.target.dataset.lf;
-  if(lf&&lf!=="dims"){P.rooms[+e.target.closest(".lr").dataset.ri][lf]=e.target.value;save()}
+  if(lf&&lf!=="dims"){P.rooms[+e.target.closest(".lr").dataset.ri][lf]=e.target.value;save();if(lf==="floor")lines()}
 });
 app.addEventListener("change",e=>{
   if(e.target.dataset.lf!=="dims")return;
@@ -615,7 +654,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="1.1";
+const APPV="1.2";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -642,7 +681,7 @@ async function put(path,content,msg){
   const r=await gh(path,{method:"PUT",body:JSON.stringify({message:msg,content,...(sha?{sha}:{})})});
   shas[path]=r.content.sha;
 }
-const itemName=(p,k)=>{if(k==="g:fiche")return"Note generale";if(k.startsWith("q:")){const f=F.find(x=>x.id===k.slice(2));return f?f.t:k}const r=p.rooms.find(x=>"r:"+x.id===k);return r?(r.name||"Piece")+(r.desc?" "+r.desc:""):k};
+const itemName=(p,k)=>{if(k==="g:fiche")return"Note generale";if(k==="s:q")return"Section Questions";if(k==="s:m")return"Section Mesures";if(k==="s:s")return"Section Verifier";if(k.startsWith("q:")){const f=F.find(x=>x.id===k.slice(2));return f?f.t:k}const r=p.rooms.find(x=>"r:"+x.id===k);return r?(r.name||"Piece")+(r.desc?" "+r.desc:""):k};
 async function testGH(){const m=$("#ghMsg");if(m)m.textContent="Test en cours…";
   try{if(!GH.owner||!GH.repo||!GH.token)throw new Error("Remplis les trois cases");const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}`,{headers:{Authorization:"Bearer "+GH.token}});
     if(!r.ok)throw new Error(r.status===404?"Espace introuvable ou clé sans accès (404)":r.status===401?"Clé refusée (401)":"GitHub "+r.status);
