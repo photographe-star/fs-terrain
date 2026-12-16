@@ -346,7 +346,7 @@ const MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="
 let rec=null;
 const mmss=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
 const micBtn=(k,big,lbl)=>{const on=rec&&rec.k===k;return`<button class="mic ${big?"big":""} ${on?"rec":""}" data-mic="${esc(k)}" aria-label="${on?"Arrêter l’enregistrement":"Enregistrer une note vocale"}">${MIC}<span>${on?"Arrêter "+mmss((Date.now()-rec.t0)/1000):(lbl||"Note vocale")}</span></button>`};
-const audList=k=>`<div class="auds">${(P.aud[k]||[]).map((a,i)=>`<span class="au"><span class="lbl">Note ${i+1} · ${mmss(a.d)}</span><audio controls preload="metadata" data-aud="${esc(a.id)}" data-up="${a.up?1:""}"></audio><button data-del="${esc(k)}" data-i="${i}" aria-label="Supprimer la note ${i+1}">Supprimer</button></span>`).join("")}</div>`;
+const audList=k=>`<div class="auds">${(P.aud[k]||[]).map((a,i)=>`<span class="au"><span class="lbl">Note ${i+1} · ${mmss(a.d)}</span><audio controls preload="metadata" data-aud="${esc(a.id)}" data-up="${a.up?1:""}" data-rp="${a.up&&a.file?esc(folder(P)+"/"+a.file):""}"></audio><button data-del="${esc(k)}" data-i="${i}" aria-label="Supprimer la note ${i+1}">Supprimer</button></span>`).join("")}</div>`;
 const idb=new Promise(res=>{try{const q=indexedDB.open("ir-fs-audio",1);q.onupgradeneeded=()=>q.result.createObjectStore("a");q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
 const idbDo=(m,...a)=>idb.then(db=>db&&new Promise(r=>{try{const t=db.transaction("a",m==="get"?"readonly":"readwrite").objectStore("a")[m](...a);t.onsuccess=()=>r(t.result);t.onerror=()=>r(null)}catch(e){r(null)}}));
 function refreshMic(k){if($("#sheet").classList.contains("show")&&$("#sheet")._k)notesSheet($("#sheet")._k);if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()}
@@ -451,7 +451,7 @@ $("#sheet").addEventListener("click",e=>{const b=e.target.closest("button,img[da
   if(b.dataset.pad){$("#sheet").classList.remove("show");openPad(b.dataset.pad);return}
   if(b.dataset.dk){key(b.dataset.dk);const nb=$("#sheet").querySelector(`[data-dk="${CSS.escape(b.dataset.dk)}"]`);if(nb){nb.classList.add("hit");setTimeout(()=>nb.classList.remove("hit"),160)}return}
   if(b.dataset.bx){cur=b.dataset.bx;fresh=true;dimSheet();return}});
-new MutationObserver(()=>{$("#sheet").querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(b=>{if(b)au.src=URL.createObjectURL(b)})});$("#sheet").querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(d=>{if(d)im.src=d})})}).observe($("#sheet"),{childList:true,subtree:true});
+new MutationObserver(()=>{$("#sheet").querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(async b=>{if(!b&&au.dataset.rp){b=await ghBlob(au.dataset.rp);if(b)idbDo("put",b,au.dataset.aud)}if(b)au.src=URL.createObjectURL(b)})});$("#sheet").querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(d=>{if(d)im.src=d})})}).observe($("#sheet"),{childList:true,subtree:true});
 const modeBar=()=>`<div class="mode" role="group"><button data-mode="pad" aria-pressed="${!D.mode||D.mode==="pad"}">Pavé numérique</button><button data-mode="lines" aria-pressed="${D.mode==="lines"}">Lignes à taper</button><button data-mode="ink" aria-pressed="${D.mode==="ink"}">Manuscrit (crayon)</button></div>`;
 const ICO={pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',undo:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',clear:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const rowTools=(k,i)=>`<div class="rt"><button class="ic" data-tool="pen" aria-pressed="${inkTool==="pen"}" aria-label="Crayon">${ICO.pen}</button>${[[12,"fine",6],[28,"moyenne",11],[60,"grosse",17]].map(([z,l,d])=>`<button class="ic" data-tool="e${z}" aria-pressed="${inkTool==="e"+z}" aria-label="Gomme ${l}"><span class="dot" style="width:${d}px;height:${d}px"></span></button>`).join("")}<button class="ic" data-undok="${k}" aria-label="Annuler le dernier trait">${ICO.undo}</button><span class="sp"></span>${micBtn(k)}<button class="ic" data-iclr="${k}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="ic dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>`;
@@ -566,7 +566,8 @@ function summary0(){
   return L.join("\n");
 }
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>';
-const inkThumb=k=>P.ink[k]?`<img class="inkth" data-inkimg="${esc(P.ink[k])}" data-pad="${esc(k)}" alt="Note manuscrite">`:"";
+const inkPath=(p,k)=>folder(p)+"/manuscrit/"+slug(itemName(p,k))+".png";
+const inkThumb=k=>P.ink[k]?`<img class="inkth" data-inkimg="${esc(P.ink[k])}" data-rp="${P.inkUp&&P.inkUp[k]?esc(inkPath(P,k)):""}" data-pad="${esc(k)}" alt="Note manuscrite">`:"";
 let penSeen=false,inkTool="pen",lastInk=null;
 const toolBtns=()=>`<button data-tool="pen" aria-pressed="${inkTool==="pen"}">Crayon</button>${[["e12","Gomme fine"],["e28","Gomme moyenne"],["e60","Grosse gomme"]].map(([v,l])=>`<button data-tool="${v}" aria-pressed="${inkTool===v}">${l}</button>`).join("")}<button data-undo>↶ Annuler le trait</button>`;
 function initInk(c,k,src){
@@ -576,7 +577,7 @@ function initInk(c,k,src){
   c._clear=()=>{x.clearRect(0,0,w,h);dirty=true;hist.length=0};const hist=[];
   c._undo=()=>{if(!hist.length){toast("Rien à annuler");return}x.putImageData(hist.pop(),0,0);if(c.dataset.strip)persist(k,exportInk(c,1))};
   const load=d=>{if(!d)return;const im=new Image();im.onload=()=>x.drawImage(im,0,0,w,h);im.src=d};
-  if(src!==undefined)load(src);else if(P.ink[k])idbDo("get",P.ink[k]).then(load);
+  if(src!==undefined)load(src);else if(P.ink[k])idbDo("get",P.ink[k]).then(async d=>{if(!d&&P.inkUp&&P.inkUp[k]){const b=await ghBlob(inkPath(P,k));if(b){d=await blobURL(b);idbDo("put",d,P.ink[k])}}load(d)});
   c.addEventListener("touchstart",e=>{const t=e.touches[0];if(t&&t.touchType==="stylus")e.preventDefault()},{passive:false});
   c.addEventListener("pointerdown",e=>{if(e.pointerType==="pen")penSeen=true;else if(e.pointerType==="touch"&&penSeen)return;
     c.setPointerCapture(e.pointerId);lastInk=c;hist.push(x.getImageData(0,0,c.width,c.height));if(hist.length>20)hist.shift();const r=c.getBoundingClientRect();last={x:e.clientX-r.left,y:e.clientY-r.top}});
@@ -602,8 +603,8 @@ $("#padKb").addEventListener("click",()=>{const t=$("#padTx"),c=$("#padC");const
 $("#padTools").addEventListener("click",e=>{const b=e.target.closest("[data-tool],[data-undo]");if(!b)return;if(b.dataset.tool){inkTool=b.dataset.tool;$("#ecur").style.display="none";document.querySelectorAll("[data-tool]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tool===inkTool))}else{const c=$("#padC");c._undo&&c._undo()}});
 $("#padNo").addEventListener("click",()=>{$("#pad").classList.remove("show");padK=null});
 $("#padOk").addEventListener("click",async()=>{const k=padK;$("#pad").classList.remove("show");if(!k)return;P.kt=P.kt||{};const tx=$("#padTx").value.trim();if(tx)P.kt[k]=tx;else delete P.kt[k];await persist(k,exportInk($("#padC"),0));toast("Note enregistrée");if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()});
-new MutationObserver(()=>app.querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(b=>{if(b)au.src=URL.createObjectURL(b);else{const s=document.createElement("span");s.className="lbl";s.textContent=au.dataset.up?"(enregistrée sur un autre appareil)":"(audio introuvable)";au.replaceWith(s)}})})).observe(app,{childList:true,subtree:true});
-new MutationObserver(()=>app.querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(d=>{if(d)im.src=d})})).observe(app,{childList:true,subtree:true});
+new MutationObserver(()=>app.querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(async b=>{if(!b&&au.dataset.rp){b=await ghBlob(au.dataset.rp);if(b)idbDo("put",b,au.dataset.aud)}if(b)au.src=URL.createObjectURL(b);else{const s=document.createElement("span");s.className="lbl";s.textContent=au.dataset.up?"(enregistrée sur un autre appareil)":"(audio introuvable)";au.replaceWith(s)}})})).observe(app,{childList:true,subtree:true});
+new MutationObserver(()=>app.querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(async d=>{if(!d&&im.dataset.rp){const b=await ghBlob(im.dataset.rp);if(b){d=await blobURL(b);idbDo("put",d,im.dataset.inkimg)}}if(d)im.src=d})})).observe(app,{childList:true,subtree:true});
 function render(){applyDev();({home,fiche,q:questions,m:mesures,s:check,reg:settings})[view]()}
 
 app.addEventListener("click",e=>{
@@ -653,6 +654,8 @@ app.addEventListener("click",e=>{
   if(b.dataset.dv!==undefined){D.dev=b.dataset.dv||undefined;store();settings();return}
   if(b.id==="ghSave"){GH={owner:$("#ghO").value.trim(),repo:$("#ghR").value.trim(),token:$("#ghT").value.trim()};try{localStorage.setItem(GHK,JSON.stringify(GH))}catch(e){}testGH();return}
   if(b.id==="syncNow"){sync(true);return}
+  if(b.id==="cpCode"){if(!GH.token){toast("Règle d’abord la synchro sur cet appareil");return}navigator.clipboard.writeText(setupCode()).then(()=>toast("Code copié : colle-le dans ⚙ de l’autre appareil"),()=>{$("#pcode").value=setupCode();$("#pcode").select();toast("Code affiché ci-dessous : copie-le")});return}
+  if(b.id==="useCode"){if(applyCode($("#pcode").value)){D.seen={};store();settings();testGH()}else toast("Code invalide");return}
   if(b.id==="dlBk"){backup();return}
   if(b.id==="demo"){D.props.unshift(...demo().props.map(p=>({...p,id:p.id+"-"+Date.now()})));fix();store();go("home");return}
   if(b.dataset.unarch){const p=D.props.find(x=>x.id===b.dataset.unarch);if(p){p.arch=0;store();settings()}return}
@@ -693,6 +696,9 @@ function settings(){
    <label class="l" for="ghR">Espace des fiches</label><input id="ghR" value="${esc(GH.repo||"fs-donnees")}" autocapitalize="off" autocomplete="off">
    <label class="l" for="ghT">Clé d’accès</label><input id="ghT" type="password" value="${esc(GH.token||"")}" autocapitalize="off" autocomplete="off" placeholder="github_pat_…">
    <div class="acts"><button class="cf" id="ghSave">Enregistrer et tester</button><button id="syncNow">Synchroniser maintenant</button></div>
+   <div class="acts"><button id="cpCode">Connecter un autre appareil : copier le code</button></div>
+   <label class="l" for="pcode">Ou coller ici le code d’un autre appareil</label><textarea id="pcode" rows="2" style="width:100%;padding:10px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);font:500 14px Montserrat,Arial,sans-serif" placeholder="FSIR-…"></textarea><div class="acts"><button class="cf" id="useCode">Utiliser ce code</button></div>
+   <p class="sample">Le code contient ta clé : envoie-le seulement à tes propres appareils (copier sur l’iPad, coller sur le cell grâce au presse-papiers Apple, ou par AirDrop).</p>
    <p class="sample" id="ghMsg">${esc(D.lastSync?"Dernière synchronisation : "+new Date(D.lastSync).toLocaleString("fr-CA"):"Jamais synchronisé")}</p></div>
   <div class="box2"><b>Sauvegarde</b><p class="sample">Copie de toutes les fiches (sans les audios) dans un fichier, au cas où.</p><button class="btn" id="dlBk">Télécharger une copie</button></div>
   ${arch.length?`<div class="box2"><b>Fiches archivées</b>${arch.map(p=>`<div class="acts"><span style="flex:1;align-self:center">${esc(p.addr)}</span><button data-unarch="${esc(p.id)}">Désarchiver</button></div>`).join("")}</div>`:""}
@@ -701,7 +707,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="1.4";
+const APPV="1.5";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -719,6 +725,10 @@ async function gh(path,opt={}){
   return r.json();
 }
 const shas={};
+const blobURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
+async function ghBlob(path){if(!GH.token||!navigator.onLine)return null;try{const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/${path.split("/").map(encodeURIComponent).join("/")}`,{cache:"no-store",headers:{Authorization:"Bearer "+GH.token,Accept:"application/vnd.github.raw"}});return r.ok?await r.blob():null}catch(e){return null}}
+const setupCode=()=>"FSIR-"+btoa(unescape(encodeURIComponent(JSON.stringify({o:GH.owner,r:GH.repo,t:GH.token}))));
+function applyCode(c){try{const j=JSON.parse(decodeURIComponent(escape(atob(String(c).trim().replace(/^.*FSIR-/,"").split(/\s/)[0]))));if(!j.t)throw 0;GH={owner:j.o,repo:j.r||"fs-donnees",token:j.t};localStorage.setItem(GHK,JSON.stringify(GH));return true}catch(e){return false}}
 const b64txt=t=>{const u=new TextEncoder().encode(t);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const b64blob=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(",")[1]);f.onerror=ko;f.readAsDataURL(b)});
 const fromB64=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\n/g,"")),ch=>ch.charCodeAt(0)));
@@ -779,6 +789,8 @@ async function sync(manual){
   if(view==="home"||view==="reg"||view==="fiche"||view==="s")render();
 }
 addEventListener("online",()=>sync());
+setInterval(()=>{if(document.visibilityState==="visible"&&navigator.onLine&&!syncing&&!$("#pad").classList.contains("show"))sync()},60000);
+if(location.hash.startsWith("#setup=")){if(applyCode(location.hash.slice(7))){D.seen={};store();setTimeout(()=>toast("Appareil connecté : synchronisation…"),300)}history.replaceState(null,"",location.pathname)}
 addEventListener("offline",syncPill);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
