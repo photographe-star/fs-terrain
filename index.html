@@ -105,6 +105,18 @@ h2{font-size:24px;font-weight:800;line-height:1.1;margin:10px 0 4px;text-wrap:ba
 
 <style>
 .props{display:grid;gap:10px}
+.sw{position:relative;overflow:hidden}
+.swa{position:absolute;inset:0 0 0 auto;width:130px;display:flex}
+.sab{flex:1;border:0;background:#e08a00;color:#fff;font-weight:800;font-size:15px}
+.sw .prop{position:relative;width:100%;transition:transform .2s;touch-action:pan-y}
+.prop.sel{outline:3px solid var(--blue);outline-offset:-3px}
+.ck{grid-row:1/4;width:28px;height:28px;border-radius:50%;border:2px solid var(--blue);display:grid;place-items:center;color:#fff;font-weight:800;margin-right:4px}
+.prop.sel .ck{background:var(--blue)}
+.prop:has(.ck){grid-template-columns:auto minmax(0,1fr) auto}
+.prop:has(.ck) .go{grid-column:3}
+.lhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.selbar{position:sticky;top:var(--hh,80px);z-index:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg);padding:8px 0;margin-bottom:8px}
+.selbar span{flex:1;font-weight:700}.selbar .btn[disabled]{opacity:.4}
 .prop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;border:0;background:var(--sf);padding:16px;min-height:44px}
 .prop .a{font-weight:800;font-size:17px}
 .prop .t{font-size:13px;color:var(--mu)}
@@ -372,16 +384,36 @@ function head(t,s){$("#hT").textContent=t;$("#hS").textContent=s;$("#back").clas
     const dot=c=>`<i class="${c}"></i>`;
     nv.innerHTML=[["q","Questions",dot(t2.red?"r":t2.blue?"b":"g")+(t2.green+t2.na)+"/"+F.length],["m","Mesures",dot(!P.rooms.length?"":rOk===P.rooms.length?"g":"r")+P.rooms.length+" pièce"+(P.rooms.length>1?"s":"")],["s","Vérifier",dot(P.fini&&!isDirty(P)?"g":miss?"r":"b")+(P.fini&&!isDirty(P)?"Envoyée":miss?miss+" manque"+(miss>1?"nt":""):"Prête")]].map(([v,l,x])=>`<button data-sv="${v}" ${view===v?'aria-current="page"':""}>${l} · ${x}</button>`).join("")}
   requestAnimationFrame(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px"))}
-function go(v){view=v;$("#sheet").classList.remove("show");render();window.scrollTo(0,0)}
+function go(v){if(v==="home"&&view!=="home"){showArch=false;selMode=false;sel=new Set()}view=v;$("#sheet").classList.remove("show");render();window.scrollTo(0,0)}
 
+let showArch=false,selMode=false,sel=new Set();
+const propRow=p=>{const t=tally(p),dirty=isDirty(p);return`<div class="sw" data-id="${esc(p.id)}"><div class="swa"><button class="sab" data-swarch="${esc(p.id)}">${p.arch?"Désarchiver":"Archiver"}</button></div><button class="prop ${sel.has(p.id)?"sel":""}" data-p="${esc(p.id)}">${selMode?`<span class="ck">${sel.has(p.id)?"✓":""}</span>`:""}<span class="a">${esc(p.addr)}</span><span class="go">›</span><span class="t">${esc(p.when||"Ajoutée sur place")}${p.dev&&p.dev!==DEV()?" · modifiée sur "+DEVN[p.dev]:""}</span><span class="chips">${p.fini?`<span class="chip c-g">Terminée ✓</span>`:""}${t.blue?`<span class="chip c-b">${t.blue} à valider</span>`:""}${t.red?`<span class="chip c-r">${t.red} à remplir</span>`:""}<span class="chip c-g">${t.green+t.na} faites</span><span class="chip c-m">${p.rooms.length} pièce${p.rooms.length>1?"s":""}</span>${dirty?`<span class="chip c-r">Pas envoyée</span>`:p.s?`<span class="chip c-m">Envoyée</span>`:""}</span></button></div>`};
 function home(){
-  head("Formulaire de saisie","Terrain · fonctionne hors ligne");
+  head(showArch?"Fiches archivées":"Formulaire de saisie",showArch?"Glisse vers la gauche pour désarchiver":"Terrain · fonctionne hors ligne");
+  $("#back").classList.toggle("show",showArch);
   const today=new Date().toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"});
-  const props=D.props.filter(p=>!p.arch);
-  app.innerHTML=`<h2>Fiches</h2><p class="sample">${esc(today)}${GH.token?"":" · synchronisation pas encore réglée (bouton ⚙)"}</p>
-  <div class="props">${props.map(p=>{const t=tally(p),dirty=isDirty(p);return`<button class="prop" data-p="${esc(p.id)}"><span class="a">${esc(p.addr)}</span><span class="go">›</span><span class="t">${esc(p.when||"Ajoutée sur place")}${p.dev&&p.dev!==DEV()?" · modifiée sur "+DEVN[p.dev]:""}</span><span class="chips">${p.fini?`<span class="chip c-g">Terminée ✓</span>`:""}${t.blue?`<span class="chip c-b">${t.blue} à valider</span>`:""}${t.red?`<span class="chip c-r">${t.red} à remplir</span>`:""}<span class="chip c-g">${t.green+t.na} faites</span><span class="chip c-m">${p.rooms.length} pièce${p.rooms.length>1?"s":""}</span>${dirty?`<span class="chip c-r">Pas envoyée</span>`:p.s?`<span class="chip c-m">Envoyée</span>`:""}</span></button>`}).join("")||`<p class="sample">Aucune fiche pour l’instant. Les fiches pré-remplies du jour arrivent toutes seules quand l’app est ouverte au Wi-Fi. Tu peux aussi en créer une ici.</p>`}</div>
-  <div class="new"><input id="na" placeholder="Adresse d’une nouvelle propriété" autocomplete="off"><button class="btn k" id="add">Créer</button></div>
-  ${D.props.some(p=>p.arch)?`<p class="sample" style="margin-top:18px">${D.props.filter(p=>p.arch).length} fiche(s) archivée(s) dans Réglages.</p>`:""}`;
+  const vis=D.props.filter(p=>!p.del&&!!p.arch===showArch),nArch=D.props.filter(p=>!p.del&&p.arch).length;
+  app.innerHTML=`<div class="lhead"><div><h2>${showArch?"Archives":"Fiches"}</h2><p class="sample">${showArch?vis.length+" fiche"+(vis.length>1?"s":""):esc(today)+(GH.token?"":" · synchronisation pas encore réglée (bouton ⚙)")}</p></div>${vis.length?`<button class="btn" id="selB">${selMode?"Annuler":"Sélectionner"}</button>`:""}</div>
+  ${selMode?`<div class="selbar"><span>${sel.size} sélectionnée${sel.size>1?"s":""}</span><button class="btn" data-selall>Tout</button><button class="btn k" data-selarch ${sel.size?"":"disabled"}>${showArch?"Désarchiver":"Archiver"}</button><button class="btn" data-seldel style="background:var(--red);color:#fff" ${sel.size?"":"disabled"}>Supprimer</button><button class="btn" data-selx>Annuler</button></div>`:""}
+  <div class="props">${vis.map(propRow).join("")||`<p class="sample">${showArch?"Aucune fiche archivée.":"Aucune fiche pour l’instant. Les fiches pré-remplies du jour arrivent toutes seules quand l’app est ouverte au Wi-Fi. Tu peux aussi en créer une ici."}</p>`}</div>
+  ${showArch?"":`<div class="new"><input id="na" placeholder="Adresse d’une nouvelle propriété" autocomplete="off"><button class="btn k" id="add">Créer</button></div>
+  <p class="hint">Glisse une fiche vers la gauche pour l’archiver. Appuie longtemps dessus pour en sélectionner plusieurs.</p>`}
+  ${!showArch&&nArch?`<button class="btn" id="archB" style="margin-top:14px">Archives (${nArch})</button>`:""}`;
+  swipeInit();
+}
+function setFlag(p,k,v){p[k]=v;p.u=Date.now();p.dev=DEV();store();syncPill()}
+function swipeInit(){
+  app.querySelectorAll(".sw").forEach(w=>{const pr=w.querySelector(".prop");let x0=null,y0=0,dx=0,lp=null,moved=false;
+    const reset=()=>{pr.style.transform="";w.classList.remove("open")};
+    pr.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;dx=0;moved=false;pr.style.transition="none";
+      clearTimeout(lp);lp=setTimeout(()=>{if(!moved&&!selMode){selMode=true;sel=new Set([w.dataset.id]);pr._lp=1;home();if(navigator.vibrate)navigator.vibrate(20)}},550)});
+    pr.addEventListener("pointermove",e=>{if(x0===null||selMode)return;const d=e.clientX-x0;if(Math.abs(d)>8||Math.abs(e.clientY-y0)>8){moved=true;clearTimeout(lp)}
+      if(Math.abs(d)>Math.abs(e.clientY-y0)&&d<0){dx=Math.max(d+(w.classList.contains("open")?-130:0),-170);pr.style.transform=`translateX(${dx}px)`}});
+    const up=()=>{clearTimeout(lp);if(x0===null)return;x0=null;pr.style.transition="";if(selMode)return;
+      if(dx<-60){app.querySelectorAll(".sw.open").forEach(o=>{if(o!==w){o.classList.remove("open");o.querySelector(".prop").style.transform=""}});w.classList.add("open");pr.style.transform="translateX(-130px)";pr._sw=1}
+      else if(moved){reset();pr._sw=1}else if(w.classList.contains("open")){reset();pr._sw=1}};
+    pr.addEventListener("pointerup",up);pr.addEventListener("pointercancel",()=>{clearTimeout(lp);x0=null;reset()});
+  });
 }
 function sendBox(){const t=tally(P),nn=allNotes(P).reduce((s,x)=>s+(P.aud[x]||[]).length+(P.ink[x]?1:0)+(P.kt&&P.kt[x]?1:0),0);const h=(P.hist||[]).slice(-1)[0];
   const sent=!isDirty(P)&&P.s;const when=d=>new Date(d).toLocaleString("fr-CA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
@@ -496,8 +528,8 @@ function mesures(){
    <label class="l">5 · Revêtement de plancher</label><div class="seg" data-g="floor">${FLOOR.map(n=>`<button aria-pressed="${r.floor===n}" data-val="${esc(n)}">${n}</button>`).join("")}</div>
    ${r.floor==="Autre"?`<input class="ds" data-fo value="${esc(r.floorTxt||"")}" placeholder="Préciser le plancher" style="margin-top:8px">`:""}
    <button class="btn k" data-k="next" style="margin-top:18px;width:100%;min-height:56px">Pièce suivante ›</button>
-   <label class="l">Notes de la pièce</label>${audList("r:"+r.id)}${inkThumb("r:"+r.id)}${P.kt&&P.kt["r:"+r.id]?`<div class="ktxt">${esc(P.kt["r:"+r.id])}</div>`:""}
-   <p class="hint">Les boutons ronds en bas à droite dictent ou écrivent une note pour cette pièce. Une pièce dictée compte comme faite : l’audio sera transcrit ensuite.</p>
+   <label class="l">Notes de la pièce</label><div class="acts">${micBtn("r:"+r.id,0,"Note vocale de la pièce")}<button class="mic" data-pad="r:${r.id}">${PEN}<span>Écrire une note de la pièce</span></button></div>${audList("r:"+r.id)}${inkThumb("r:"+r.id)}${P.kt&&P.kt["r:"+r.id]?`<div class="ktxt">${esc(P.kt["r:"+r.id])}</div>`:""}
+   <p class="hint">Une pièce dictée compte comme faite : l’audio sera transcrit ensuite. Les boutons ronds en bas à droite font la même chose.</p>
    <button class="btn" data-a="delr" style="margin-top:18px">Supprimer cette pièce</button>
   </div></div>${fab("r:"+r.id)}`;
   pulse=null;
@@ -625,6 +657,16 @@ app.addEventListener("click",e=>{
   if(b.dataset.nmlist!==undefined){P.rooms[+b.dataset.nmlist].nmFree=0;store();pickRoom(+b.dataset.nmlist);return}
   if(b.hasAttribute("data-addline")){newRoom();mesures();if(D.mode==="ink"){const cs=app.querySelectorAll(".ir");cs[cs.length-1].scrollIntoView({block:"center"});return}if(D.mode==="lines"){pickRoom(P.rooms.length-1)}return}
   if(b.dataset.lx){const i=+b.dataset.lx,r=P.rooms[i];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(i,1);room=0;save();mesures()});return}
+  if(b.id==="selB"){selMode=!selMode;sel=new Set();home();return}
+  if(b.id==="archB"){showArch=true;selMode=false;sel=new Set();home();window.scrollTo(0,0);return}
+  if(b.hasAttribute("data-selx")){selMode=false;sel=new Set();home();return}
+  if(b.hasAttribute("data-selall")){D.props.filter(p=>!p.del&&!!p.arch===showArch).forEach(p=>sel.add(p.id));home();return}
+  if(b.hasAttribute("data-selarch")){D.props.filter(p=>sel.has(p.id)).forEach(p=>setFlag(p,"arch",showArch?0:1));toast(sel.size+(showArch?" désarchivée(s)":" archivée(s)"));selMode=false;sel=new Set();home();sync();return}
+  if(b.hasAttribute("data-seldel")){const n=sel.size;ask("Supprimer "+n+" fiche"+(n>1?"s":"")+" ?","Elle"+(n>1?"s disparaîtront":" disparaîtra")+" de tous tes appareils. Une copie reste sur le serveur au besoin.","Supprimer").then(ok=>{if(!ok)return;D.props.filter(p=>sel.has(p.id)).forEach(p=>setFlag(p,"del",1));selMode=false;sel=new Set();home();sync();toast("Supprimée"+(n>1?"s":""))});return}
+  if(b.dataset.swarch){const p=D.props.find(x=>x.id===b.dataset.swarch);if(p){setFlag(p,"arch",p.arch?0:1);toast(p.arch?"Archivée":"Désarchivée");home();sync()}return}
+  if(b.dataset.p&&b._lp){b._lp=0;return}
+  if(b.dataset.p&&b._sw){b._sw=0;return}
+  if(b.dataset.p&&selMode){const id=b.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);home();return}
   if(b.dataset.p){P=D.props.find(p=>p.id===b.dataset.p);room=0;cur="lf";go("fiche");return}
   if(b.id==="add"){const v=$("#na").value.trim();if(!v){$("#na").focus();return}const p={id:"p"+Date.now(),addr:v,when:"",sel:{},pre:{},cnt:{},ok:{},na:{},txt:{},notes:"",rooms:[],aud:{},ink:{},inkV:{},inkUp:{}};D.props.unshift(p);P=p;save();P=p;go("fiche");return}
     if(b.dataset.v){if(b.dataset.v==="m"){cur="lf"}go(b.dataset.v);return}
@@ -649,7 +691,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.gor){room=+b.dataset.gor;cur="lf";go("m");return}
   if(b.dataset.a==="resend"){P.u=Date.now();store();syncPill();sync(true);return}
   if(b.dataset.a==="fin"){P.fini=1;save();check();toast(navigator.onLine?"Envoi en cours…":"Hors ligne : la fiche partira au retour du réseau");sync();return}
-  if(b.dataset.a==="arch"){P.arch=P.arch?0:1;save(1);go("home");return}
+  if(b.dataset.a==="arch"){setFlag(P,"arch",P.arch?0:1);toast(P.arch?"Archivée":"Désarchivée");go("home");sync();return}
   if(b.dataset.qn){qi+=+b.dataset.qn;questions();window.scrollTo(0,0);return}
   if(b.dataset.dv!==undefined){D.dev=b.dataset.dv||undefined;store();settings();return}
   if(b.id==="ghSave"){GH={owner:$("#ghO").value.trim(),repo:$("#ghR").value.trim(),token:$("#ghT").value.trim()};try{localStorage.setItem(GHK,JSON.stringify(GH))}catch(e){}testGH();return}
@@ -658,7 +700,7 @@ app.addEventListener("click",e=>{
   if(b.id==="useCode"){if(applyCode($("#pcode").value)){D.seen={};store();settings();testGH()}else toast("Code invalide");return}
   if(b.id==="dlBk"){backup();return}
   if(b.id==="demo"){D.props.unshift(...demo().props.map(p=>({...p,id:p.id+"-"+Date.now()})));fix();store();go("home");return}
-  if(b.dataset.unarch){const p=D.props.find(x=>x.id===b.dataset.unarch);if(p){p.arch=0;store();settings()}return}
+  if(b.dataset.unarch){const p=D.props.find(x=>x.id===b.dataset.unarch);if(p){setFlag(p,"arch",0);settings();sync()}return}
   if(b.dataset.a==="copy"){const t=app.querySelector(".out");navigator.clipboard.writeText(t.value).then(()=>toast("Résumé copié"),()=>{t.select();toast("Sélectionné : copie avec ⌘C")});return}
   if(b.dataset.rq){const id=b.dataset.rq,i=D.req.indexOf(id);b.checked?(i<0&&D.req.push(id)):(i>=0&&D.req.splice(i,1));save();return}
 });
@@ -680,7 +722,7 @@ app.addEventListener("change",e=>{
 });
 app.addEventListener("keydown",e=>{if(e.target.id==="na"&&e.key==="Enter")$("#add").click()});
 document.addEventListener("keydown",e=>{if(view!=="m"||e.target.matches("input,textarea"))return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("⌫");else if(e.key==="x"||e.key==="*")key("×");else if(e.key==="Enter")key("next")});
-$("#back").addEventListener("click",()=>go(view==="fiche"||view==="reg"?"home":"fiche"));
+$("#back").addEventListener("click",()=>{if(view==="home"&&showArch){showArch=false;selMode=false;home();return}go(view==="fiche"||view==="reg"?"home":"fiche")});
 $("#setB").addEventListener("click",()=>go("reg"));
 $("#home").addEventListener("click",()=>go("home"));
 $("#secnav").addEventListener("click",e=>{const b=e.target.closest("[data-sv]");if(b){if(b.dataset.sv==="m")cur="lf";go(b.dataset.sv)}});
@@ -688,7 +730,7 @@ $("#syncB").addEventListener("click",()=>GH.token?sync(true):go("reg"));
 /* ---------- Réglages ---------- */
 function settings(){
   head("Réglages","Appareil, synchronisation, sauvegarde");
-  const arch=D.props.filter(p=>p.arch);
+  const arch=D.props.filter(p=>p.arch&&!p.del);
   app.innerHTML=`<div class="set"><h2>Réglages</h2>
   <label class="l">Appareil (la mise en page s’adapte)</label><div class="seg">${[["","Auto ("+DEVN[autoDev()].replace(/^l’|^le /,"")+")"],["cell","Cell"],["ipad","iPad"],["ordi","Ordi"]].map(([v,l])=>`<button data-dv="${v}" aria-pressed="${(D.dev||"")===v}">${esc(l)}</button>`).join("")}</div>
   <div class="box2"><b>Synchronisation (espace privé GitHub)</b><p class="sample">Sert à recevoir les fiches pré-remplies et à envoyer les fiches terminées. Tout le reste marche sans réseau.</p>
@@ -707,7 +749,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="1.5";
+const APPV="1.6";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
