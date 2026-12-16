@@ -283,7 +283,20 @@ html[data-dev=cell] .secnav button{min-height:44px;font-size:13px}html[data-dev=
 </style>
 <style>
 .ink{display:block;width:100%;background:#fff;border:1.5px solid var(--ln);touch-action:pan-y pinch-zoom;cursor:crosshair}
-.strip{height:150px;background-image:linear-gradient(transparent calc(58% - 1px),#c8c8d0 calc(58% - 1px) 58%,transparent 58%),linear-gradient(90deg,transparent calc(13% - 1px),#d8d8de calc(13% - 1px) 13%,transparent 13%,transparent calc(45% - 1px),#d8d8de calc(45% - 1px) 45%,transparent 45%,transparent calc(72% - 1px),#d8d8de calc(72% - 1px) 72%,transparent 72%);background-size:100% 100%,100% 58%;background-repeat:no-repeat}
+.strip{height:210px}
+.iw{position:relative}
+.sgr{position:absolute;inset:0;pointer-events:none;color:#8a8a92;font:600 11px Montserrat,Arial,sans-serif}
+.sgr .vl{position:absolute;top:0;width:0;border-left:1.5px solid #c8c8d0}.sgr .vl.d{border-left:1.5px dashed #d6d6dc}
+.sgr .hl{position:absolute;left:0;right:0;height:0;border-top:1.5px solid #c8c8d0}
+.sgr .lb{position:absolute;padding:3px 6px;white-space:nowrap}
+.sgr .xx{position:absolute;font-size:26px;font-weight:800;color:#b8b8c0;transform:translate(-50%,-50%)}
+.sgr .cg{position:absolute;display:flex;flex-wrap:wrap;gap:3px;pointer-events:auto}
+.sgr .cg button{min-width:34px;height:26px;padding:0 5px;border:1.5px solid #c8c8d0;background:#fff;color:#55555b;font:700 11px Montserrat,Arial,sans-serif;border-radius:13px}
+.sgr .cg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.sgr .nt{position:absolute;color:var(--blue);font:700 12px Montserrat,Arial,sans-serif}
+.ceil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:14px}
+.ceil b{font-size:13px;color:var(--mu)}.ceil button{border:1.5px solid var(--ln);background:var(--sf);min-height:38px;padding:0 10px;font-weight:700;font-size:13px}.ceil button.miss{border-color:var(--red);color:var(--red)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tg button{border:1.5px solid var(--ln);background:var(--bg);min-height:36px;padding:0 10px;font-weight:700;font-size:13px;border-radius:18px}.tg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .ihd{display:grid;grid-template-columns:13fr 32fr 27fr 28fr;font-size:12px;font-weight:700;color:var(--mu);padding:4px 2px}
 .ir{padding:6px 0 12px;border-bottom:1px solid var(--ln)}
 .ir .cap{font-size:12px;color:var(--mu);margin-bottom:4px}
@@ -334,7 +347,9 @@ const F=[
 ];
 const OPTIONAL=["foyer","piscine","garage","site","eauacces","vue","notes"];
 const ROOMS=["Salon","Salle à manger","Cuisine","Hall d’entrée","Salle familiale","Chambre principale","Chambre","Salle de bain","Salle d’eau","Bureau","Salle de lavage","Walk-in","Rangement","Atelier","Verrière"];
-const LVL=["RDC","1er étage","2e étage","3e étage","Sous-sol"];
+const LVL=["RDC","2e","3e","4e","SS","DSS"];
+const LVLL={RDC:"1 · RDC","2e":"2","3e":"3","4e":"4",SS:"SS",DSS:"DSS"};
+const CEIL=["7′","7′6″","8′","8′6″","9′","10′","Cathédrale","Variable"];
 const FLOOR=["Bois franc","Céramique","Plancher flottant","Vinyle","Tapis","Béton","Bois","Linoléum","Autre"];
 const KEY="ir-fs-terrain-v1";
 const demo=()=>({req:F.filter(f=>!OPTIONAL.includes(f.id)).map(f=>f.id),props:[
@@ -495,6 +510,7 @@ function notesSheet(k){const sh=$("#sheet");const ks=allNotes(P);const one=x=>`$
   sh.innerHTML=`<h3><span>Notes · ${esc(itemName(P,k).replace("Note generale","Notes générales").replace("Verifier","Vérifier"))}</span><button class="btn" data-shx>Fermer</button></h3>${here}${others.length?`<div class="grp">Autres notes de cette fiche</div>${others.map(x=>`<div class="grp" style="margin-top:8px;color:var(--ink)">${esc(itemName(P,x))}</div>${one(x)}`).join("")}`:""}`;
   sh.classList.add("show");sh._k=k}
 $("#sheet").addEventListener("click",e=>{const b=e.target.closest("button,img[data-pad]");if(!b)return;if(b.hasAttribute("data-shx")||b.classList.contains("grab")){closeSheet();return}
+  if(b.dataset.ceilv){P.ceil=P.ceil||{};P.ceil[b.dataset.ceill]=b.dataset.ceilv;save();closeSheet();toast("Plafond "+(LVLL[b.dataset.ceill]||b.dataset.ceill)+" : "+b.dataset.ceilv);return}
   if(b.dataset.pn){const r=P.rooms[+b.dataset.pi];r.name=b.dataset.pn;r.nmFree=0;save();closeSheet();return}
   if(b.dataset.pman!==undefined){const i=+b.dataset.pman;P.rooms[i].nmFree=1;store();closeSheet();const inp=app.querySelector(`.lr[data-ri="${i}"] [data-lf=name]`);if(inp){inp.focus();inp.select()}return}
   if(b.dataset.del){const k=b.dataset.del,i=+b.dataset.i;ask("Supprimer la note vocale "+(i+1)+" ?").then(ok=>{if(!ok)return;const l=P.aud[k]||[],a=l.splice(i,1)[0];if(a)idbDo("delete",a.id);save();notesSheet($("#sheet")._k);render()});return}
@@ -505,10 +521,26 @@ new MutationObserver(()=>{$("#sheet").querySelectorAll("audio[data-aud]:not([dat
 const modeBar=()=>`<div class="mode" role="group"><button data-mode="pad" aria-pressed="${!D.mode||D.mode==="pad"}">Pavé numérique</button><button data-mode="lines" aria-pressed="${D.mode==="lines"}">Lignes à taper</button><button data-mode="ink" aria-pressed="${D.mode==="ink"}">Manuscrit (crayon)</button></div>`;
 const ICO={pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',undo:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',clear:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const rowTools=(k,i)=>`<div class="rt"><button class="ic" data-tool="pen" aria-pressed="${inkTool==="pen"}" aria-label="Crayon">${ICO.pen}</button>${[[12,"fine",6],[28,"moyenne",11],[60,"grosse",17]].map(([z,l,d])=>`<button class="ic" data-tool="e${z}" aria-pressed="${inkTool==="e"+z}" aria-label="Gomme ${l}"><span class="dot" style="width:${d}px;height:${d}px"></span></button>`).join("")}<button class="ic" data-undok="${k}" aria-label="Annuler le dernier trait">${ICO.undo}</button><span class="sp"></span>${micBtn(k)}<button class="ic" data-iclr="${k}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="ic dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>`;
+const GT=.55,GC=[0,.12,.38,.74,1],GD=[.38,.47,.54,.58,.67,.74];
+const tagTxt=r=>[r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":"",r.irr?"irrégulière":""].filter(Boolean).join(" · ");
+const tagBtns=(i,r,cls)=>`${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} FT</button>`).join("")}${[1,2].map(n=>`<button data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} GR</button>`).join("")}${cls?`<button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrégulière</button>`:""}`;
+const pc=f=>(f*100)+"%";
+function sgrid(r,i){const T=pc(GT);
+  return`<div class="sgr">${[GC[1],GC[2],GC[3]].map(f=>`<div class="vl" style="left:${pc(f)};height:${T}"></div>`).join("")}${[GD[1],GD[2],GD[3],GD[4]].map(f=>`<div class="vl d" style="left:${pc(f)};height:${T}"></div>`).join("")}<div class="hl" style="top:${T}"></div><div class="vl" style="left:50%;top:${T};bottom:0"></div>
+  <span class="lb" style="left:0;top:0">Niveau</span><span class="lb" style="left:${pc(GC[1])};top:0">Pièce</span><span class="lb" style="left:${pc(GD[0])};top:0">pi</span><span class="lb" style="left:${pc(GD[1])};top:0">po</span><span class="xx" style="left:${pc((GD[2]+GD[3])/2)};top:${pc(GT/2)}">×</span><span class="lb" style="left:${pc(GD[3])};top:0">pi</span><span class="lb" style="left:${pc(GD[4])};top:0">po</span><span class="lb" style="left:${pc(GC[3])};top:0">Plancher</span>
+  <span class="lb" style="left:0;top:${T}">Descriptif :</span><span class="lb" style="left:50%;top:${T}">Note :</span>
+  <div class="cg" style="left:4px;bottom:calc(${pc(1-GT)} + 4px);width:calc(${pc(GC[1])} - 8px)">${LVL.map(n=>`<button data-lvlc="${esc(n)}" data-ri="${i}" aria-pressed="${r.lvl===n}">${LVLL[n].replace("1 · RDC","1")}</button>`).join("")}</div>
+  <div class="cg" style="right:calc(${pc(1-GD[5])} + 4px);bottom:calc(${pc(1-GT)} + 4px)"><button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrég.</button></div>
+  <div class="cg" style="right:4px;top:calc(${T} + 4px)">${tagBtns(i,r,0)}</div>
+  ${r.ft||r.gr?`<span class="nt" style="left:calc(50% + 8px);bottom:6px">${esc([r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":""].filter(Boolean).join(", "))}</span>`:""}</div>`}
+function ceilBar(){const lv=[...new Set(P.rooms.map(r=>r.lvl).filter(Boolean))];if(!lv.length)return"";P.ceil=P.ceil||{};
+  return`<div class="ceil"><b>Hauteur des plafonds :</b>${lv.map(l=>`<button data-ceil="${esc(l)}" class="${P.ceil[l]?"":"miss"}">${esc(LVLL[l]||l)} · ${esc(P.ceil[l]||"à définir")}</button>`).join("")}</div>`}
+function ceilSheet(l){const sh=$("#sheet");sh._k=null;dimRoom=-1;P.ceil=P.ceil||{};
+  sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Hauteur du plafond · niveau ${esc(LVLL[l]||l)}</span><button class="btn" data-shx>Plus tard</button></h3><div class="pick">${CEIL.map(v=>`<button data-ceilv="${esc(v)}" data-ceill="${esc(l)}" aria-pressed="${P.ceil[l]===v}">${esc(v)}</button>`).join("")}</div><p class="hint">Une fois par niveau. Si une pièce est différente, écris-le dans sa note.</p>`;sh.classList.add("show")}
+const askCeil=l=>{P.ceil=P.ceil||{};if(l&&!P.ceil[l])setTimeout(()=>ceilSheet(l),150)};
 function inkLines(){
-  app.innerHTML=modeBar()+`<p class="sample">Comme le FS papier : niveau, pièce, dimensions et plancher en haut, description en bas. Le crayon écrit, le doigt fait défiler. Outils sous chaque ligne : crayon, 3 gommes, annuler · micro, effacer, supprimer. <button class="btn" data-mode="lines" style="min-height:36px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
-  <div class="ihd"><span>Niveau</span><span>Pièce</span><span>Dimensions</span><span>Plancher</span></div>
-  ${P.rooms.map((r,i)=>`<div class="ir"><div class="cap">${esc([r.lvl,r.name,hasDim(r)?r.raw||fmt(r):"",flTxt(r),r.desc].filter(Boolean).join(" · "))}${hasDim(r)||r.floor?" (déjà saisi)":""}</div><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${rowTools("r:"+r.id,i)}${audList("r:"+r.id)}</div>`).join("")}
+  app.innerHTML=modeBar()+ceilBar()+`<p class="sample">Comme le FS papier : touche le niveau, puis écris la pièce, les dimensions (pi · po × pi · po) et le plancher. En bas : descriptif à gauche, note à droite (FT = fenêtre, GR = garde-robe). <button class="btn" data-mode="lines" style="min-height:34px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
+  ${P.rooms.map((r,i)=>`<div class="ir"><div class="cap">${esc([r.lvl,r.name,hasDim(r)?r.raw||fmt(r):"",flTxt(r),r.desc].filter(Boolean).join(" · "))}${hasDim(r)||r.floor||r.name?" (déjà saisi)":""}</div><div class="iw"><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${sgrid(r,i)}</div>${rowTools("r:"+r.id,i)}${audList("r:"+r.id)}</div>`).join("")}
   <button class="btn k" data-addline style="margin-top:12px;width:100%">+ Ligne</button>${fab("s:m")}`;
   app.querySelectorAll("canvas[data-strip]").forEach(c=>initInk(c,c.dataset.strip));
 }
@@ -516,12 +548,12 @@ const ROOMS_L=["Salon","Salle à manger","Cuisine","Cuisine / salle à manger","
 const flTxt=r=>r.floor==="Autre"&&r.floorTxt?r.floorTxt:r.floor;
 function lines(){
   const fo=v=>`<option value="">Plancher…</option>`+FLOOR.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
-  app.innerHTML=modeBar()+`<p class="sample">Comme les lignes du FS. Touche les dimensions pour ouvrir le pavé numérique. Tout ce que tu entres ici est partagé avec le pavé et le manuscrit.</p>
+  app.innerHTML=modeBar()+ceilBar()+`<p class="sample">Comme les lignes du FS. Touche les dimensions pour ouvrir le pavé numérique. Tout ce que tu entres ici est partagé avec le pavé et le manuscrit.</p>
   <div class="lhd"><span>Niveau</span><span>Pièce</span><span>Dimensions</span><span>Plancher</span><span></span></div>
   ${P.rooms.map((r,i)=>`<div class="lr" data-ri="${i}"><div class="l1"><input data-lf="lvl" list="dl-l" value="${esc(r.lvl)}" aria-label="Niveau" placeholder="Niv.">${r.nmFree?`<span class="nmf"><input data-lf="name" value="${esc(r.name)}" aria-label="Pièce" placeholder="Écris la pièce"><button class="ic sm" data-nmlist="${i}" aria-label="Voir les choix">▾</button></span>`:`<button class="dimb nmb ${r.name?"":"bad"}" data-nmr="${i}">${r.name?esc(r.name):"Pièce…"}</button>`}<button class="dimb ${hasDim(r)||hasAud(r)||hasInk(r)?"":"bad"}" data-dimr="${i}">${hasDim(r)?esc(r.raw||fmt(r)):"Mesures…"}</button><select data-lf="floor" aria-label="Plancher">${fo(r.floor)}</select><span class="la">${micBtn("r:"+r.id)}<button class="x" data-lx="${i}" aria-label="Supprimer la pièce">Suppr.</button></span></div>
-   <div class="l2">${r.floor==="Autre"?`<input data-lf="floorTxt" value="${esc(r.floorTxt||"")}" placeholder="Préciser le plancher" style="margin-bottom:6px">`:""}<input class="dsc" data-lf="desc" value="${esc(r.desc)}" aria-label="Description" placeholder="Description (ex. mur rose, grande fenêtre)"></div>${audList("r:"+r.id)}${hasInk(r)?`<p class="hint">Cette pièce a aussi une ligne manuscrite.</p>`:""}</div>`).join("")}
+   <div class="l2">${r.floor==="Autre"?`<input data-lf="floorTxt" value="${esc(r.floorTxt||"")}" placeholder="Préciser le plancher" style="margin-bottom:6px">`:""}<input class="dsc" data-lf="desc" value="${esc(r.desc)}" aria-label="Description" placeholder="Descriptif (ex. lit bleu, mur rose)"><div class="tg">${tagBtns(i,r,1)}</div></div>${audList("r:"+r.id)}${hasInk(r)?`<p class="hint">Cette pièce a aussi une ligne manuscrite.</p>`:""}</div>`).join("")}
   <button class="btn k" data-addline style="margin-top:12px;width:100%">+ Ligne</button>
-  <datalist id="dl-l">${["RDC","1er","2e","3e","SS"].map(n=>`<option value="${n}">`).join("")}</datalist><datalist id="dl-r">${ROOMS_L.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>${fab("s:m")}`;
+  <datalist id="dl-l">${LVL.map(n=>`<option value="${n}">`).join("")}</datalist><datalist id="dl-r">${ROOMS_L.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>${fab("s:m")}`;
 }
 const dimEditor=(r,attr)=>{const bx=(k,v,ph,lbl)=>`<button class="bx ${cur===k?"cur":""} ${pulse===k?"pulse":""}" data-bx="${k}"><b class="${v===""?"e":""}">${v===""?ph:v}${k[1]==="f"?"′":"″"}</b><small>${lbl}</small></button>`;const a=area(r);
   return`<div class="boxes">${bx("lf",r.lf,"00","Longueur · pieds")}${bx("li",r.li,"0","pouces")}<span class="by">×</span>${bx("wf",r.wf,"00","Largeur · pieds")}${bx("wi",r.wi,"0","pouces")}</div>
@@ -534,18 +566,20 @@ function mesures(){
   if(D.mode==="ink")return inkLines();
   room=Math.min(room,P.rooms.length-1);const r=P.rooms[room];
   const lvlOther=r.lvl&&!LVL.includes(r.lvl),nmOther=!!r.name&&!ROOMS.includes(r.name)&&!/^Chambre \d/.test(r.name);
-  app.innerHTML=modeBar()+`<div class="ms"><div class="rooms">${P.rooms.map((x,i)=>`<button class="rm ${i===room?"cur":""} ${roomOk(x)?"":"bad"}" data-r="${i}"><b>${esc((x.lvl?x.lvl+" · ":"")+(x.name||"Sans nom"))}</b><span>${esc(roomTxt(x))}</span></button>`).join("")}<button class="rm" data-r="new"><b>+ Pièce</b><span>Ajouter</span></button></div>
+  app.innerHTML=modeBar()+ceilBar()+`<div class="ms"><div class="rooms">${P.rooms.map((x,i)=>`<button class="rm ${i===room?"cur":""} ${roomOk(x)?"":"bad"}" data-r="${i}"><b>${esc((x.lvl?x.lvl+" · ":"")+(x.name||"Sans nom"))}</b><span>${esc(roomTxt(x))}</span></button>`).join("")}<button class="rm" data-r="new"><b>+ Pièce</b><span>Ajouter</span></button></div>
   <div class="ed">
-   <label class="l">1 · Étage</label><div class="seg" data-g="lvl">${LVL.map(n=>`<button aria-pressed="${r.lvl===n}" data-val="${esc(n)}">${n}</button>`).join("")}<button data-val="__autre" aria-pressed="${lvlOther}">Autre…</button></div>
+   <label class="l">1 · Étage</label><div class="seg" data-g="lvl">${LVL.map(n=>`<button aria-pressed="${r.lvl===n}" data-val="${esc(n)}">${LVLL[n]}</button>`).join("")}<button data-val="__autre" aria-pressed="${lvlOther}">Autre…</button></div>
    ${lvlOther||r.lvl===""&&lvlAsk?`<input class="ds" id="lv" data-lv value="${esc(r.lvl)}" placeholder="Ex. 4e étage, mezzanine" style="margin-top:8px">`:""}
    <label class="l">2 · Pièce</label><div class="seg" data-g="name">${ROOMS.map(n=>`<button aria-pressed="${r.name===n||(n==="Chambre"&&/^Chambre \d/.test(r.name))}" data-val="${esc(n)}">${esc(n)}</button>`).join("")}<button data-val="__autre" aria-pressed="${nmOther}">Autre / renommer…</button></div>
    <input class="ds" id="rn" data-rn value="${esc(r.name)}" aria-label="Nom de la pièce" placeholder="Nom de la pièce (ex. Verrière, Walk-in, Cabanon)" style="margin-top:8px">
    <label class="l" for="ds">3 · Description (pour différencier les pièces)</label><input class="ds" id="ds" data-desc value="${esc(r.desc)}" placeholder="Ex. lit bleu, mur rose, grande fenêtre">
    <label class="l">4 · Dimensions · touche une case pour la corriger</label>
    ${dimEditor(r,"data-k")}
+   <div class="tg"><button data-tag="irr" aria-pressed="${!!r.irr}">Pièce irrégulière</button></div>
    <label class="l">5 · Revêtement de plancher</label><div class="seg" data-g="floor">${FLOOR.map(n=>`<button aria-pressed="${r.floor===n}" data-val="${esc(n)}">${n}</button>`).join("")}</div>
    ${r.floor==="Autre"?`<input class="ds" data-fo value="${esc(r.floorTxt||"")}" placeholder="Préciser le plancher" style="margin-top:8px">`:""}
    <button class="btn k" data-k="next" style="margin-top:18px;width:100%;min-height:56px">Pièce suivante ›</button>
+   <label class="l">Fenêtres et garde-robes</label><div class="tg">${tagBtns(room,r,0)}</div>
    <label class="l">Notes de la pièce</label><div class="acts">${micBtn("r:"+r.id,0,"Note vocale de la pièce")}<button class="mic" data-pad="r:${r.id}">${PEN}<span>Écrire une note de la pièce</span></button></div>${audList("r:"+r.id)}${inkThumb("r:"+r.id)}${P.kt&&P.kt["r:"+r.id]?`<div class="ktxt">${esc(P.kt["r:"+r.id])}</div>`:""}
    <p class="hint">Une pièce dictée compte comme faite : l’audio sera transcrit ensuite. Les boutons ronds en bas à droite font la même chose.</p>
    <button class="btn" data-a="delr" style="margin-top:18px">Supprimer cette pièce</button>
@@ -556,6 +590,7 @@ let dimRoom=-1;
 function pickRoom(i){const sh=$("#sheet"),r=P.rooms[i];dimRoom=-1;sh._k=null;
   sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Pièce · ligne ${i+1}</span><button class="btn" data-shx>Fermer</button></h3><div class="pick"><button class="man" data-pman="${i}">✎ Écrire manuellement</button>${ROOMS_L.map(n=>`<button data-pn="${esc(n)}" data-pi="${i}" aria-pressed="${r.name===n}">${esc(n)}</button>`).join("")}</div>`;
   sh.classList.add("show")}
+function rePersistStrip(r){const k="r:"+r.id;if(!P.ink[k])return;const c=app.querySelector(`canvas[data-strip="${CSS.escape(k)}"]`);if(c)persist(k,exportInk(c,1))}
 function closeSheet(){const sh=$("#sheet");sh.classList.remove("show");sh.style.transform="";if(view==="m")render()}
 {let y0=null;const sh=$("#sheet");
   sh.addEventListener("touchstart",e=>{if(e.target.closest(".grab,h3")&&!e.target.closest("button:not(.grab)")){y0=e.touches[0].clientY;sh.style.transition="none"}},{passive:true});
@@ -612,7 +647,8 @@ function summary0(){
   const L=["FS – "+P.addr,""];
   F.forEach(f=>{let v="";if(P.na[f.id])v="N/A";else if(f.c)v=f.c.filter(c=>P.cnt[f.id+"|"+c]).map(c=>c+" "+P.cnt[f.id+"|"+c]).join(", ");else if(f.n)v=(P.notes||"").trim();else{v=(P.sel[f.id]||[]).map(o=>o==="Autre"&&P.txt[f.id]?"Autre : "+P.txt[f.id]:o).join(", ");if(v&&P.pre[f.id]&&!P.ok[f.id])v+=" (non confirmé)"}const n=(P.aud["q:"+f.id]||[]).length;L.push(f.t+" : "+(v||"—")+(n?` [${n} note${n>1?"s":""} vocale${n>1?"s":""}]`:""))});
   const gn=(P.aud["g:fiche"]||[]).length;if(gn||P.ink["g:fiche"]||(P.kt&&P.kt["g:fiche"]))L.push("","NOTES GÉNÉRALES : "+[gn?gn+" note(s) vocale(s)":"",P.ink["g:fiche"]?"note manuscrite":"",P.kt&&P.kt["g:fiche"]?P.kt["g:fiche"]:""].filter(Boolean).join(" · "));
-  L.push("","PIÈCES");P.rooms.forEach(r=>{const n=(P.aud["r:"+r.id]||[]).length;if(P.ink["r:"+r.id])L.push(`${r.name} : [ligne manuscrite]`);L.push(`${r.lvl} · ${r.name} · ${hasDim(r)?(r.raw||fmt(r)):"—"} · ${r.floor==="Autre"&&r.floorTxt?r.floorTxt:(r.floor||"—")}${r.desc?" · "+r.desc:""}${P.kt&&P.kt["r:"+r.id]?" · Note : "+P.kt["r:"+r.id]:""}${n?` [${n} note${n>1?"s":""} vocale${n>1?"s":""}]`:""}`)});
+  if(P.ceil&&Object.keys(P.ceil).length)L.push("","PLAFONDS : "+Object.entries(P.ceil).map(([l,v])=>(LVLL[l]||l)+" "+v).join(" · "));
+  L.push("","PIÈCES");P.rooms.forEach(r=>{const n=(P.aud["r:"+r.id]||[]).length;if(P.ink["r:"+r.id])L.push(`${r.name} : [ligne manuscrite]`);L.push(`${r.lvl} · ${r.name} · ${hasDim(r)?(r.raw||fmt(r)):"—"} · ${r.floor==="Autre"&&r.floorTxt?r.floorTxt:(r.floor||"—")}${r.desc?" · "+r.desc:""}${tagTxt(r)?" · "+tagTxt(r):""}${P.kt&&P.kt["r:"+r.id]?" · Note : "+P.kt["r:"+r.id]:""}${n?` [${n} note${n>1?"s":""} vocale${n>1?"s":""}]`:""}`)});
   return L.join("\n");
 }
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>';
@@ -639,9 +675,15 @@ function initInk(c,k,src){
   c.addEventListener("pointermove",e=>{const ec=$("#ecur");if(inkTool==="pen"||(e.pointerType==="touch"&&penSeen)){ec.style.display="none";return}const z=+inkTool.slice(1);ec.style.width=ec.style.height=z+"px";ec.style.left=e.clientX+"px";ec.style.top=e.clientY+"px";ec.style.display="block"});c.addEventListener("pointercancel",()=>{last=null});
 }
 function exportInk(c,strip){const o=document.createElement("canvas");o.width=c.width;o.height=c.height;const x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,o.width,o.height);
-  if(strip){const sc=o.width/c.clientWidth,H=o.height*.58;x.strokeStyle="#c8c8d0";x.lineWidth=2;x.fillStyle="#8a8a92";x.font=(16*sc)+"px sans-serif";
-    [[0,"Niveau"],[.13,"Pièce"],[.45,"Dimensions"],[.72,"Plancher"]].forEach(([f,l])=>{const X=f*o.width;if(f){x.beginPath();x.moveTo(X,0);x.lineTo(X,H);x.stroke()}x.fillText(l,X+8,18*sc)});
-    x.beginPath();x.moveTo(0,H);x.lineTo(o.width,H);x.stroke();x.fillText("Description",8,H+18*sc)}
+  if(strip){const sc=o.width/c.clientWidth,W=o.width,H=o.height*GT,r=P.rooms.find(q=>"r:"+q.id===c.dataset.strip)||{};x.strokeStyle="#c8c8d0";x.lineWidth=2;x.fillStyle="#8a8a92";x.font=(13*sc)+"px sans-serif";
+    const vl=(f,y0,y1,d)=>{x.setLineDash(d?[6*sc,5*sc]:[]);x.beginPath();x.moveTo(f*W,y0);x.lineTo(f*W,y1);x.stroke();x.setLineDash([])};
+    [GC[1],GC[2],GC[3]].forEach(f=>vl(f,0,H));[GD[1],GD[2],GD[3],GD[4]].forEach(f=>vl(f,0,H,1));x.beginPath();x.moveTo(0,H);x.lineTo(W,H);x.stroke();vl(.5,H,o.height);
+    [[0,"Niveau"],[GC[1],"Pièce"],[GD[0],"pi"],[GD[1],"po"],[GD[3],"pi"],[GD[4],"po"],[GC[3],"Plancher"]].forEach(([f,l])=>x.fillText(l,f*W+6*sc,15*sc));
+    x.fillText("Descriptif :",6*sc,H+15*sc);x.fillText("Note :",.5*W+6*sc,H+15*sc);
+    x.font="bold "+(26*sc)+"px sans-serif";x.fillStyle="#b8b8c0";x.fillText("×",(GD[2]+GD[3])/2*W-8*sc,H/2+9*sc);
+    x.fillStyle="#1d63d8";x.font="bold "+(14*sc)+"px sans-serif";
+    if(r.lvl)x.fillText("["+(LVLL[r.lvl]||r.lvl)+"]",6*sc,H-8*sc);if(r.irr)x.fillText("[irrégulière]",GD[3]*W+4*sc,H-8*sc);
+    const t=[r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":""].filter(Boolean).join(", ");if(t)x.fillText("["+t+"]",.5*W+8*sc,o.height-8*sc)}
   x.drawImage(c,0,0);return o.toDataURL("image/png")}
 async function persist(k,d){const id=P.id+"|ink|"+k;await idbDo("put",d,id);P.ink[k]=id;P.inkV[k]=Date.now();save()}
 let padK=null;
@@ -661,6 +703,9 @@ app.addEventListener("click",e=>{
   const b=e.target.closest("button,input[type=checkbox],img[data-pad]");if(!b)return;
   if(b.dataset.pad){openPad(b.dataset.pad);return}
   if(b.dataset.iclr){const k=b.dataset.iclr;ask("Effacer cette ligne écrite à la main ?").then(ok=>{if(!ok)return;const c=app.querySelector(`canvas[data-strip="${CSS.escape(k)}"]`);if(c)c._clear();if(P.ink[k])idbDo("delete",P.ink[k]);delete P.ink[k];delete P.inkV[k];save()});return}
+  if(b.dataset.lvlc){const r=P.rooms[+b.dataset.ri];r.lvl=b.dataset.lvlc;save();rePersistStrip(r);mesures();askCeil(r.lvl);return}
+  if(b.dataset.tag){const r=P.rooms[b.dataset.ri!==undefined?+b.dataset.ri:room],t=b.dataset.tag;if(t==="irr")r.irr=r.irr?0:1;else{const n=+b.dataset.n;r[t]=r[t]==n?0:n}save();rePersistStrip(r);mesures();return}
+  if(b.dataset.ceil){ceilSheet(b.dataset.ceil);return}
   if(b.dataset.mic){micClick(b.dataset.mic);return}
   if(b.dataset.notes){notesSheet(b.dataset.notes);return}
   if(b.dataset.dimr!==undefined){dimRoom=+b.dataset.dimr;cur="lf";fresh=P.rooms[dimRoom].lf!=="";dimSheet();return}
@@ -700,7 +745,7 @@ app.addEventListener("click",e=>{
   }
   if(b.dataset.r!==undefined){if(b.dataset.r==="new")newRoom();else room=+b.dataset.r;cur="lf";mesures();return}
   const g=b.closest(".seg");
-  if(g){const r=P.rooms[room],v=b.dataset.val;if(g.dataset.g==="lvl"&&v==="__autre"){r.lvl="";lvlAsk=true;save();mesures();const i=$("#lv");if(i)i.focus();return}if(g.dataset.g==="lvl")lvlAsk=false;if(g.dataset.g==="name"){if(v==="__autre"){r.name="";save();mesures();const i=$("#rn");i.focus();return}r.name=v==="Chambre"?nextCh(r):v}else r[g.dataset.g]=v;save();mesures();return}
+  if(g){const r=P.rooms[room],v=b.dataset.val;if(g.dataset.g==="lvl"&&v==="__autre"){r.lvl="";lvlAsk=true;save();mesures();const i=$("#lv");if(i)i.focus();return}if(g.dataset.g==="lvl"){lvlAsk=false;askCeil(v)}if(g.dataset.g==="name"){if(v==="__autre"){r.name="";save();mesures();const i=$("#rn");i.focus();return}r.name=v==="Chambre"?nextCh(r):v}else r[g.dataset.g]=v;save();mesures();return}
   if(b.dataset.k){key(b.dataset.k);const nb=app.querySelector(`.kp [data-k="${CSS.escape(b.dataset.k)}"]`);if(nb){nb.classList.add("hit");setTimeout(()=>nb.classList.remove("hit"),160)}return}
   if(b.dataset.a==="delr"){const r=P.rooms[room];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(room,1);room=Math.max(0,room-1);save();P.rooms.length?mesures():go("fiche")});return}
   if(b.dataset.na){P.na[b.dataset.na]=1;save();check();return}
@@ -731,6 +776,7 @@ app.addEventListener("input",e=>{
   if(e.target.matches("[data-fo]")){P.rooms[room].floorTxt=e.target.value;save()}
   const lf=e.target.dataset.lf;
   if(lf&&lf!=="dims"){P.rooms[+e.target.closest(".lr").dataset.ri][lf]=e.target.value;save();if(lf==="floor")lines()}
+  if(lf==="lvl"&&LVL.includes(e.target.value))askCeil(e.target.value);
 });
 app.addEventListener("change",e=>{
   if(e.target.dataset.lf!=="dims")return;
@@ -767,7 +813,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="1.8";
+const APPV="1.9";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
