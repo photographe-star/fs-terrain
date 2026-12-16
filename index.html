@@ -218,11 +218,19 @@ h2{font-size:24px;font-weight:800;line-height:1.1;margin:10px 0 4px;text-wrap:ba
 
 <style>
 .chk{display:grid;gap:8px;margin:12px 0}
-.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;background:var(--sf);border-left:5px solid var(--red)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 14px;background:var(--sf);border-left:10px solid var(--red)}
+html:not([data-dev=cell]) .chk{margin-right:72px}
+.ln.g{border-left-color:var(--green);background:var(--greenbg)}
 .ln.b{border-left-color:var(--blue)}
 .ln .w{font-size:13px;color:var(--mu)}
-.ln .bt{display:flex;gap:6px}
-.ln .bt button{border:0;min-height:44px;padding:0 12px;font-weight:700;font-size:14px;background:var(--bg)}
+.ln .bt{display:flex;gap:40px;align-items:center}
+.ln .bt button{border:0;min-height:48px;padding:0 14px;font-weight:700;font-size:14px;background:var(--bg)}
+.ln .bt button[data-goq],.ln .bt button[data-gor],.ln .bt button[data-v]{min-width:150px;background:#e08a00;color:#fff;font-size:16px;font-weight:800}
+.ln .bt button[data-na]{background:transparent;color:var(--mu);border:1.5px solid var(--ln);font-weight:600}
+.ln .bt button[data-cf]{background:var(--blue);color:#fff}
+@media(max-width:600px){.ln{grid-template-columns:minmax(0,1fr)}.ln .bt{gap:16px;justify-content:space-between}.ln .bt button[data-goq],.ln .bt button[data-gor]{min-width:120px}}
+.glow{animation:glow 3s ease-out forwards;position:relative;z-index:1}
+@keyframes glow{0%{box-shadow:0 0 0 4px rgba(255,196,0,.95),0 0 40px 22px rgba(255,205,40,.75)}60%{box-shadow:0 0 0 3px rgba(255,196,0,.6),0 0 34px 18px rgba(255,205,40,.45)}100%{box-shadow:0 0 0 0 rgba(255,196,0,0),0 0 30px 14px rgba(255,205,40,0)}}
 .done{text-align:center;padding:30px 10px}
 .done svg{width:96px;height:96px}
 .done circle{fill:var(--green)}
@@ -393,6 +401,7 @@ function head(t,s){$("#hT").textContent=t;$("#hS").textContent=s;$("#back").clas
     const dot=c=>`<i class="${c}"></i>`;
     nv.innerHTML=[["q","Questions",dot(t2.red?"r":t2.blue?"b":"g")+(t2.green+t2.na)+"/"+F.length],["m","Mesures",dot(!P.rooms.length?"":rOk===P.rooms.length?"g":"r")+P.rooms.length+" pièce"+(P.rooms.length>1?"s":"")],["s","Vérifier",dot(P.fini&&!isDirty(P)?"g":miss?"r":"b")+(P.fini&&!isDirty(P)?"Envoyée":miss?miss+" manque"+(miss>1?"nt":""):"Prête")]].map(([v,l,x])=>`<button data-sv="${v}" ${view===v?'aria-current="page"':""}>${l} · ${x}</button>`).join("")}
   requestAnimationFrame(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px"))}
+function spot(el){if(!el)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{const y=el.getBoundingClientRect().top+window.scrollY-Math.max(window.innerHeight*0.3,(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--hh"))||120)+20);window.scrollTo({top:Math.max(0,y),behavior:"smooth"});el.classList.remove("glow");void el.offsetWidth;el.classList.add("glow");setTimeout(()=>el.classList.remove("glow"),3200)}))}
 function go(v){if(v==="home"&&view!=="home"){showArch=false;selMode=false;sel=new Set()}view=v;$("#sheet").classList.remove("show");render();window.scrollTo(0,0)}
 
 let showArch=false,selMode=false,sel=new Set();
@@ -586,13 +595,13 @@ function check(){
   const miss=F.filter(f=>st(P,f)==="red"),blue=F.filter(f=>st(P,f)==="blue"),badR=P.rooms.filter(r=>!roomOk(r));
   const n=miss.length+blue.length+badR.length+(P.rooms.length?0:1);
   app.innerHTML=n?`<h2>Il manque ${n} chose${n>1?"s":""}</h2><p class="sample">Touche « Aller » pour corriger, ou « Ne s’applique pas » si c’est voulu.</p><div class="chk">
-   ${miss.map(f=>`<div class="ln"><div><b>${esc(f.t)}</b><div class="w">Obligatoire, pas encore rempli</div></div><div class="bt"><button data-na="${f.id}">N/A</button><button data-goq="${f.id}">Aller</button></div></div>`).join("")}
-   ${blue.map(f=>`<div class="ln b"><div><b>${esc(f.t)}</b><div class="w">Pré-rempli (${esc((P.sel[f.id]||[]).join(", "))}), pas confirmé</div></div><div class="bt"><button data-cf="${f.id}">Confirmer</button><button data-goq="${f.id}">Aller</button></div></div>`).join("")}
-   ${P.rooms.length?badR.map(r=>`<div class="ln"><div><b>${esc(r.name)}</b><div class="w">Mesures ou plancher manquants</div></div><div class="bt"><button data-gor="${P.rooms.indexOf(r)}">Aller</button></div></div>`).join(""):`<div class="ln"><div><b>Aucune pièce mesurée</b><div class="w">Section mesures vide</div></div><div class="bt"><button data-v="m">Aller</button></div></div>`}
+   ${miss.map(f=>`<div class="ln"><div><b>${esc(f.t)}</b><div class="w">Obligatoire, pas encore rempli</div></div><div class="bt"><button data-na="${f.id}">N/A · ne s’applique pas</button><button data-goq="${f.id}">Aller →</button></div></div>`).join("")}
+   ${blue.map(f=>`<div class="ln b"><div><b>${esc(f.t)}</b><div class="w">Pré-rempli (${esc((P.sel[f.id]||[]).join(", "))}), pas confirmé</div></div><div class="bt"><button data-cf="${f.id}">Confirmer</button><button data-goq="${f.id}">Aller →</button></div></div>`).join("")}
+   ${P.rooms.length?badR.map(r=>`<div class="ln"><div><b>${esc(r.name)}</b><div class="w">Mesures ou plancher manquants</div></div><div class="bt"><button data-gor="${P.rooms.indexOf(r)}">Aller →</button></div></div>`).join(""):`<div class="ln"><div><b>Aucune pièce mesurée</b><div class="w">Section mesures vide</div></div><div class="bt"><button data-v="m">Aller →</button></div></div>`}
   </div><button class="btn" data-a="fin">Terminer et envoyer quand même</button>`
   :`<div class="done"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46"/><path d="M28 50l13 13 27-29"/></svg><h2>Tout est complet</h2><p class="sample">${P.fini?"Fiche terminée.":"Touche Terminer : la fiche part dès qu’il y a du réseau, puis Claude la classe dans le Drive et fait la tâche Monday."}</p>${P.fini?"":'<button class="btn g" data-a="fin" style="min-width:240px">Terminer et envoyer</button>'}</div>`;
   const na=Object.values(P.aud).reduce((s,a)=>s+a.length,0)+Object.keys(P.ink).length;
-  if(na)app.innerHTML+=`<div class="ln b" style="margin-top:12px"><div><b>${na} note${na>1?"s":""} vocale${na>1?"s":""} ou manuscrite${na>1?"s":""} à transcrire</b><div class="w">Chaque note est liée à sa question ou à sa pièce. Elles partent avec le FS et Claude les transcrit pour compléter les cases.</div></div></div>`;
+  if(na)app.innerHTML+=`<div class="ln g" style="margin-top:12px"><div><b>${na} note${na>1?"s":""} vocale${na>1?"s":""} ou manuscrite${na>1?"s":""} à transcrire</b><div class="w">Chaque note est liée à sa question ou à sa pièce. Elles partent avec le FS et Claude les transcrit pour compléter les cases.</div></div></div>`;
   app.innerHTML+=sendBox()+((P.hist||[]).length?`<details class="hist"><summary>Historique des envois (${P.hist.length})</summary>${P.hist.slice().reverse().map(h=>`<div>${new Date(h.t).toLocaleString("fr-CA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${h.q} questions · ${h.r} pièces · ${h.n} notes${h.f?" · terminée":""}</div>`).join("")}</details>`:"");
   app.innerHTML+=fab("s:s");
   app.innerHTML+=`<details><summary>Résumé du FS (à copier)</summary><textarea class="out" readonly>${esc(summary())}</textarea><button class="btn k" data-a="copy" style="margin-top:8px">Copier</button></details>
@@ -696,8 +705,8 @@ app.addEventListener("click",e=>{
   if(b.dataset.a==="delr"){const r=P.rooms[room];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(room,1);room=Math.max(0,room-1);save();P.rooms.length?mesures():go("fiche")});return}
   if(b.dataset.na){P.na[b.dataset.na]=1;save();check();return}
   if(b.dataset.cf){P.ok[b.dataset.cf]=1;save();check();return}
-  if(b.dataset.goq){filt="all";qi=F.findIndex(f=>f.id===b.dataset.goq);go("q");const el=$("#c-"+b.dataset.goq);if(el)el.scrollIntoView({block:"start"});return}
-  if(b.dataset.gor){room=+b.dataset.gor;cur="lf";go("m");return}
+  if(b.dataset.goq){filt="all";qi=F.findIndex(f=>f.id===b.dataset.goq);go("q");spot($("#c-"+b.dataset.goq));return}
+  if(b.dataset.gor){room=+b.dataset.gor;cur="lf";D.mode="pad";go("m");spot(app.querySelector(".ed"));return}
   if(b.dataset.a==="resend"){P.u=Date.now();store();syncPill();sync(true);return}
   if(b.dataset.a==="fin"){P.fini=1;save();check();toast(navigator.onLine?"Envoi en cours…":"Hors ligne : la fiche partira au retour du réseau");sync();return}
   if(b.dataset.a==="arch"){setFlag(P,"arch",P.arch?0:1);toast(P.arch?"Archivée":"Désarchivée");go("home");sync();return}
@@ -758,7 +767,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="1.7";
+const APPV="1.8";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
