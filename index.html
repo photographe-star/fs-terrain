@@ -80,7 +80,9 @@ html[data-dev=ordi] .secnav{max-width:1200px}
 .hb{border:0;background:#2e2d2e;color:#fff;min-height:44px;min-width:44px;padding:0 12px;font-size:13px;font-weight:700;display:grid;place-items:center;white-space:nowrap}
 #syncB.warn{background:var(--red)}#syncB.ok{background:#1f5f3a}
 html[data-dev=ordi] main,html[data-dev=ordi] .hd{max-width:1200px}
-html[data-dev=ordi] #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+html[data-dev=ordi] #cards,html[data-dev=ipad] #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:12px;grid-auto-flow:row dense;align-items:start}
+html[data-dev=ordi] .card.wide,html[data-dev=ipad] .card.wide{grid-column:1/-1}
+html[data-dev=cell] #cards{display:grid;row-gap:10px}
 html[data-dev=cell] .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
 html[data-dev=cell] .kp button{min-height:62px}
 html[data-dev=cell] h2{font-size:21px}
@@ -141,7 +143,14 @@ h2{font-size:24px;font-weight:800;line-height:1.1;margin:10px 0 4px;text-wrap:ba
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 6px;padding-bottom:4px}
 .tabs button{flex:none;border:1.5px solid var(--ln);background:var(--bg);min-height:40px;padding:0 12px;font-size:14px;font-weight:700}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.card{padding:16px 0 18px;border-bottom:1px solid var(--ln);border-left:5px solid transparent;padding-left:12px;margin-left:-17px;transition:border-color .25s}
+.card{padding:12px 12px 14px 16px;border:2px solid light-dark(#c9c9ce,#4a494d);border-left:12px solid light-dark(#c9c9ce,#4a494d);background:var(--bg);transition:border-color .25s,background .25s}
+.card.s-green,.card.s-na{background:light-dark(#f3fbf6,#142219)}
+.card.s-blue{background:light-dark(#f2f6fe,#131c2c)}
+.card .ch{flex-wrap:nowrap;gap:6px}.card .ch h3{min-width:0;flex:1 1 auto;font-size:17px;line-height:1.2}.card .ch .pill{flex:none}
+.card .opts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.card .ch .mic{width:42px;height:42px;border-radius:50%;padding:0;justify-content:center;flex:none}.card .ch .mic span{display:none}.card .ch .mic.rec{width:auto;border-radius:21px;padding:0 12px}.card .ch .mic.rec span{display:inline;font-size:12px}
+.opt.naopt{border:2px dashed var(--mu);background:var(--bg);color:var(--mu);font-weight:700}.opt.naopt.on{border:2px solid var(--green);color:var(--ink);background:var(--greenbg)}.opt.naopt.on .box{background:var(--green);border-color:var(--green)}.opt.naopt.on .box svg{stroke-dashoffset:0}
+.cnt{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:8px!important}.cn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sf);padding:4px 4px 4px 12px}.cn span:first-child{font-weight:600}
 .card.s-red{border-left-color:var(--red)}.card.s-na{border-left-color:var(--green)}.card.s-blue{border-left-color:var(--blue)}.card.s-green{border-left-color:var(--green)}
 .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .ch h3{font-size:18px;font-weight:800;margin:0;flex:1 1 auto}
@@ -437,11 +446,11 @@ function fiche(){
 function card(f){
   const s=st(P,f),sel=P.sel[f.id]||[],pre=s==="blue";
   const pill={red:'<span class="pill c-r">Obligatoire</span>',blue:'<span class="pill c-b">À valider</span>',green:'<span class="pill c-g">Validé ✓</span>',na:'<span class="pill c-g">Ne s’applique pas ✓</span>',opt:'<span class="pill c-m">Facultatif</span>'}[s];
-  let body="";
-  if(f.c)body=`<div class="cnt">${f.c.map(c=>{const k=f.id+"|"+c;return`<span>${esc(c)}</span><span class="step"><button data-cn="${esc(k)}" data-d="-1" aria-label="Moins ${esc(c)}">−</button><output>${P.cnt[k]||0}</output><button data-cn="${esc(k)}" data-d="1" aria-label="Plus ${esc(c)}">+</button></span>`}).join("")}</div>`;
+  let body="";const naBtn=`<button class="opt naopt ${P.na[f.id]?"on pop":""}" data-a="na" aria-pressed="${!!P.na[f.id]}"><span class="box">${CK}</span><span>Ne s’applique pas</span></button>`;
+  if(f.c)body=`<div class="cnt">${f.c.map(c=>{const k=f.id+"|"+c;return`<div class="cn"><span>${esc(c)}</span><span class="step"><button data-cn="${esc(k)}" data-d="-1" aria-label="Moins ${esc(c)}">−</button><output>${P.cnt[k]||0}</output><button data-cn="${esc(k)}" data-d="1" aria-label="Plus ${esc(c)}">+</button></span></div>`}).join("")}</div>`;
   else if(f.n)body=`<div class="fld"><textarea data-nt rows="4" placeholder="Rénovations, années, particularités… (écris au crayon, l’iPad convertit)">${esc(P.notes||"")}</textarea></div>`;
-  else body=`<div class="opts">${f.o.map(o=>{const on=sel.includes(o);return`<button class="opt ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}</div>${sel.includes("Autre")?`<div class="fld"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}"></div>`:""}`;
-  return`<div class="card s-${s}" id="c-${f.id}" data-f="${f.id}"><div class="ch"><h3>${esc(f.t)}</h3>${pill}</div>${pre?`<p class="src">Info trouvée : ${esc(P.pre[f.id])}</p>`:""}${body}<div class="acts">${pre?'<button class="cf" data-a="ok">✓ Le proprio confirme</button>':""}<button class="na" data-a="na" aria-pressed="${!!P.na[f.id]}">Ne s’applique pas</button>${micBtn("q:"+f.id)}<button class="mic" data-pad="q:${f.id}">${PEN}<span>Écrire</span></button></div>${audList("q:"+f.id)}${inkThumb("q:"+f.id)}${P.kt&&P.kt["q:"+f.id]?`<div class="ktxt">${esc(P.kt["q:"+f.id])}</div>`:""}</div>`;
+  else body=`<div class="opts">${f.o.map(o=>{const on=sel.includes(o);return`<button class="opt ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}${naBtn}</div>${sel.includes("Autre")?`<div class="fld"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}"></div>`:""}`;
+  return`<div class="card s-${s} ${f.n||(f.o&&f.o.length>9)?"wide":""}" id="c-${f.id}" data-f="${f.id}"><div class="ch"><h3>${esc(f.t)}</h3>${pill}${micBtn("q:"+f.id)}<button class="mic" data-pad="q:${f.id}" aria-label="Écrire une note">${PEN}<span>Écrire</span></button></div>${pre?`<p class="src">Info trouvée : ${esc(P.pre[f.id])}</p>`:""}${body}${f.o?"":`<div class="opts" style="margin-top:8px">${naBtn}</div>`}${pre?'<div class="acts"><button class="cf" data-a="ok">✓ Le proprio confirme</button></div>':""}${audList("q:"+f.id)}${inkThumb("q:"+f.id)}${P.kt&&P.kt["q:"+f.id]?`<div class="ktxt">${esc(P.kt["q:"+f.id])}</div>`:""}</div>`;
 }
 function questions(){
   head(P.addr,"Questions au propriétaire");
@@ -749,7 +758,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="1.6";
+const APPV="1.7";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
