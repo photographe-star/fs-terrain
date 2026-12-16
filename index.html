@@ -285,6 +285,17 @@ html[data-dev=cell] .secnav button{min-height:44px;font-size:13px}html[data-dev=
 .ink{display:block;width:100%;background:#fff;border:1.5px solid var(--ln);touch-action:pan-y pinch-zoom;cursor:crosshair}
 .strip{height:210px}
 .iw{position:relative}
+.ovl{position:absolute;pointer-events:none}
+.rh{display:flex;gap:8px;align-items:center;margin-bottom:4px}.rh .sp{flex:1}
+.rh button{background:#fff;color:#191919;border:1.5px solid #c8c8d0;min-height:34px;padding:0 10px;font-weight:700;font-size:13px}
+.rh button.miss{border-color:var(--red);color:var(--red)}
+.udiv{margin:18px 0 8px;padding:8px 12px;background:var(--ink);color:var(--bg);font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.udiv button{border:0;background:transparent;color:inherit;font-weight:700;font-size:13px;text-decoration:underline}
+.addrow{display:grid;grid-template-columns:3fr 1fr;gap:8px;margin-top:12px}.addrow .btn{min-height:52px}
+.tl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw2{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--ln);padding:0}.sw2[aria-pressed=true]{box-shadow:0 0 0 3px var(--blue)}
+.ic.sz{width:38px;height:38px}
+.cbx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .sgr{position:absolute;inset:0;pointer-events:none;color:#8a8a92;font:600 11px Montserrat,Arial,sans-serif}
 .sgr .vl{position:absolute;top:0;width:0;border-left:1.5px solid #c8c8d0}.sgr .vl.d{border-left:1.5px dashed #d6d6dc}
 .sgr .hl{position:absolute;left:0;right:0;height:0;border-top:1.5px solid #c8c8d0}
@@ -304,13 +315,13 @@ html[data-dev=cell] .secnav button{min-height:44px;font-size:13px}html[data-dev=
 .inkth{display:block;max-width:100%;max-height:120px;margin-top:8px;background:#fff;border:1.5px solid var(--blue);cursor:pointer}
 .pad{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
 .pad.show{display:flex}
-.pad>div{background:var(--bg);width:min(100%,900px);padding:14px}
+.pad>div{background:var(--bg);width:min(100%,900px);padding:14px;position:relative}
 .pad h3{margin:0 0 8px;font-size:17px;font-weight:800}
 .pad canvas{height:min(55vh,460px);touch-action:none;background-image:repeating-linear-gradient(#fff 0 47px,#e8e8ec 47px 48px)}
 .pad .row{display:flex;gap:8px;margin-top:10px}.pad .row .btn{flex:1}
 </style>
 <div class="pad" id="pad" role="dialog" aria-modal="true" aria-labelledby="padT"><div><h3 id="padT">Écrire à la main</h3>
-<div class="tools" id="padTools"><button data-tool="pen" aria-pressed="true">Crayon</button><button data-tool="e12" aria-pressed="false">Gomme fine</button><button data-tool="e28" aria-pressed="false">Gomme moyenne</button><button data-tool="e60" aria-pressed="false">Grosse gomme</button><button data-undo>↶ Annuler le trait</button><button id="padKb">Clavier</button><button id="padClr">Tout effacer</button></div>
+<div class="tools" id="padTools"><span class="tl"></span><button id="padKb">Clavier</button><button id="padClr">Tout effacer</button></div>
 <canvas class="ink" id="padC"></canvas><textarea id="padTx" hidden placeholder="Écris ta note au clavier"></textarea>
 <div class="row"><button class="btn" id="padNo">Fermer sans enregistrer</button><button class="btn k" id="padOk">Enregistrer</button></div></div></div>
 <div class="pad" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT"><div style="max-width:440px"><h3 id="askT">Effacer ?</h3><p class="sample" id="askS">Cette action ne peut pas être annulée.</p><div class="row"><button class="btn" id="askN">Non, garder</button><button class="btn" id="askY" style="background:var(--red);color:#fff">Effacer</button></div></div></div>
@@ -357,7 +368,7 @@ const demo=()=>({req:F.filter(f=>!OPTIONAL.includes(f.id)).map(f=>f.id),props:[
  {id:"p2",addr:"48, chemin du Lac-Lovering, Magog",when:"13 h 30 · séance photo",sel:{eau:["Puits artésien"],egouts:["Fosse septique"],eauacces:["Accès – Lac"]},pre:{eau:"Déclaration du vendeur, section 7",egouts:"Déclaration du vendeur, section 7",eauacces:"Contrat de courtage (Drive)"},cnt:{},ok:{},na:{},txt:{},notes:"",rooms:[]}
 ]});
 let D; try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!D||!D.props)D={req:F.filter(f=>!OPTIONAL.includes(f.id)).map(f=>f.id),props:[]};
-const fix=()=>D.props.forEach(p=>{p.aud=p.aud||{};p.ink=p.ink||{};p.inkV=p.inkV||{};p.inkUp=p.inkUp||{};p.ok=p.ok||{};p.na=p.na||{};p.txt=p.txt||{};p.cnt=p.cnt||{};p.sel=p.sel||{};p.pre=p.pre||{};p.rooms=p.rooms||[];p.rooms.forEach((r,i)=>{r.id=r.id||("r"+Date.now()+i);r.desc=r.desc||"";r.raw=r.raw||""})});fix();
+const fix=()=>D.props.forEach(p=>{if(p.ceil)for(const k of Object.keys(p.ceil))if(!k.includes("|")){p.ceil["|"+k]=p.ceil[k];delete p.ceil[k]}p.aud=p.aud||{};p.ink=p.ink||{};p.inkV=p.inkV||{};p.inkUp=p.inkUp||{};p.ok=p.ok||{};p.na=p.na||{};p.txt=p.txt||{};p.cnt=p.cnt||{};p.sel=p.sel||{};p.pre=p.pre||{};p.rooms=p.rooms||[];p.rooms.forEach((r,i)=>{r.id=r.id||("r"+Date.now()+i);r.desc=r.desc||"";r.raw=r.raw||""})});fix();
 const autoDev=()=>{const w=Math.min(screen.width,screen.height);return w<600?"cell":(matchMedia("(pointer:fine)").matches&&!("ontouchend" in document)?"ordi":"ipad")};
 const DEVN={cell:"le cell",ipad:"l’iPad",ordi:"l’ordi"};
 const DEV=()=>D.dev||autoDev();
@@ -498,7 +509,7 @@ function newRoom(){
   const used=P.rooms.map(r=>r.name),last=P.rooms[P.rooms.length-1];
   let nm=D.mode==="ink"?"Ligne "+(P.rooms.length+1):(ROOMS.find(n=>!used.includes(n)||n==="Chambre")||"Pièce");
   if(nm==="Chambre")nm=nextCh(null);
-  P.rooms.push({id:"r"+Date.now(),name:nm,lvl:last?last.lvl:"RDC",floor:last?last.floor:"",lf:"",li:"",wf:"",wi:"",desc:"",raw:""});room=P.rooms.length-1;cur="lf";save();
+  P.rooms.push({id:"r"+Date.now(),name:nm,unit:last?last.unit||"":"",lvl:last?last.lvl:"RDC",floor:last?last.floor:"",lf:"",li:"",wf:"",wi:"",desc:"",raw:""});room=P.rooms.length-1;cur="lf";save();
 }
 const nextCh=r=>"Chambre "+(P.rooms.filter(x=>x!==r&&/^chambre/i.test(x.name)).length+1);
 const NOTE='<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>';
@@ -510,7 +521,11 @@ function notesSheet(k){const sh=$("#sheet");const ks=allNotes(P);const one=x=>`$
   sh.innerHTML=`<h3><span>Notes · ${esc(itemName(P,k).replace("Note generale","Notes générales").replace("Verifier","Vérifier"))}</span><button class="btn" data-shx>Fermer</button></h3>${here}${others.length?`<div class="grp">Autres notes de cette fiche</div>${others.map(x=>`<div class="grp" style="margin-top:8px;color:var(--ink)">${esc(itemName(P,x))}</div>${one(x)}`).join("")}`:""}`;
   sh.classList.add("show");sh._k=k}
 $("#sheet").addEventListener("click",e=>{const b=e.target.closest("button,img[data-pad]");if(!b)return;if(b.hasAttribute("data-shx")||b.classList.contains("grab")){closeSheet();return}
-  if(b.dataset.ceilv){P.ceil=P.ceil||{};P.ceil[b.dataset.ceill]=b.dataset.ceilv;save();closeSheet();toast("Plafond "+(LVLL[b.dataset.ceill]||b.dataset.ceill)+" : "+b.dataset.ceilv);return}
+  if(b.dataset.cdk){ceilKey(b.dataset.cdk);return}
+  if(b.dataset.cbx){ccur=b.dataset.cbx;cFresh=true;ceilSheet();return}
+  if(b.hasAttribute("data-cok")){P.ceil=P.ceil||{};if(cv2.f!=="")P.ceil[cKey]={f:cv2.f,i:cv2.i||"0"};save();closeSheet();if(cv2.f!=="")toast("Plafond : "+ceilTxt(P.ceil[cKey]));return}
+  if(b.dataset.unitv){applyUnit(b.dataset.unitv);return}
+  if(b.hasAttribute("data-unitok")){const v=$("#unitIn").value.trim();if(v)applyUnit(v);return}
   if(b.dataset.pn){const r=P.rooms[+b.dataset.pi];r.name=b.dataset.pn;r.nmFree=0;save();closeSheet();return}
   if(b.dataset.pman!==undefined){const i=+b.dataset.pman;P.rooms[i].nmFree=1;store();closeSheet();const inp=app.querySelector(`.lr[data-ri="${i}"] [data-lf=name]`);if(inp){inp.focus();inp.select()}return}
   if(b.dataset.del){const k=b.dataset.del,i=+b.dataset.i;ask("Supprimer la note vocale "+(i+1)+" ?").then(ok=>{if(!ok)return;const l=P.aud[k]||[],a=l.splice(i,1)[0];if(a)idbDo("delete",a.id);save();notesSheet($("#sheet")._k);render()});return}
@@ -520,7 +535,7 @@ $("#sheet").addEventListener("click",e=>{const b=e.target.closest("button,img[da
 new MutationObserver(()=>{$("#sheet").querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(async b=>{if(!b&&au.dataset.rp){b=await ghBlob(au.dataset.rp);if(b)idbDo("put",b,au.dataset.aud)}if(b)au.src=URL.createObjectURL(b)})});$("#sheet").querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(d=>{if(d)im.src=d})})}).observe($("#sheet"),{childList:true,subtree:true});
 const modeBar=()=>`<div class="mode" role="group"><button data-mode="pad" aria-pressed="${!D.mode||D.mode==="pad"}">Pavé numérique</button><button data-mode="lines" aria-pressed="${D.mode==="lines"}">Lignes à taper</button><button data-mode="ink" aria-pressed="${D.mode==="ink"}">Manuscrit (crayon)</button></div>`;
 const ICO={pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',undo:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',clear:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
-const rowTools=(k,i)=>`<div class="rt"><button class="ic" data-tool="pen" aria-pressed="${inkTool==="pen"}" aria-label="Crayon">${ICO.pen}</button>${[[12,"fine",6],[28,"moyenne",11],[60,"grosse",17]].map(([z,l,d])=>`<button class="ic" data-tool="e${z}" aria-pressed="${inkTool==="e"+z}" aria-label="Gomme ${l}"><span class="dot" style="width:${d}px;height:${d}px"></span></button>`).join("")}<button class="ic" data-undok="${k}" aria-label="Annuler le dernier trait">${ICO.undo}</button><span class="sp"></span>${micBtn(k)}<button class="ic" data-iclr="${k}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="ic dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>`;
+const rowTools=(k,i)=>`<div class="rt"><span class="tl">${toolPart()}</span><span class="sp"></span>${micBtn(k)}<button class="ic" data-iclr="${k}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="ic dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>`;
 const GT=.55,GC=[0,.12,.38,.74,1],GD=[.38,.47,.54,.58,.67,.74];
 const tagTxt=r=>[r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":"",r.irr?"irrégulière":""].filter(Boolean).join(" · ");
 const tagBtns=(i,r,cls)=>`${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} FT</button>`).join("")}${[1,2].map(n=>`<button data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} GR</button>`).join("")}${cls?`<button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrégulière</button>`:""}`;
@@ -529,30 +544,44 @@ function sgrid(r,i){const T=pc(GT);
   return`<div class="sgr">${[GC[1],GC[2],GC[3]].map(f=>`<div class="vl" style="left:${pc(f)};height:${T}"></div>`).join("")}${[GD[1],GD[2],GD[3],GD[4]].map(f=>`<div class="vl d" style="left:${pc(f)};height:${T}"></div>`).join("")}<div class="hl" style="top:${T}"></div><div class="vl" style="left:50%;top:${T};bottom:0"></div>
   <span class="lb" style="left:0;top:0">Niveau</span><span class="lb" style="left:${pc(GC[1])};top:0">Pièce</span><span class="lb" style="left:${pc(GD[0])};top:0">pi</span><span class="lb" style="left:${pc(GD[1])};top:0">po</span><span class="xx" style="left:${pc((GD[2]+GD[3])/2)};top:${pc(GT/2)}">×</span><span class="lb" style="left:${pc(GD[3])};top:0">pi</span><span class="lb" style="left:${pc(GD[4])};top:0">po</span><span class="lb" style="left:${pc(GC[3])};top:0">Plancher</span>
   <span class="lb" style="left:0;top:${T}">Descriptif :</span><span class="lb" style="left:50%;top:${T}">Note :</span>
-  <div class="cg" style="left:4px;bottom:calc(${pc(1-GT)} + 4px);width:calc(${pc(GC[1])} - 8px)">${LVL.map(n=>`<button data-lvlc="${esc(n)}" data-ri="${i}" aria-pressed="${r.lvl===n}">${LVLL[n].replace("1 · RDC","1")}</button>`).join("")}</div>
+  <div class="cg" style="left:4px;bottom:calc(${pc(1-GT)} + 4px);width:calc(${pc(GC[1])} - 8px)">${LVL.map(n=>`<button data-lvlc="${esc(n)}" data-ri="${i}" aria-pressed="${!r.lvlHand&&r.lvl===n}">${LVLL[n].replace("1 · RDC","1")}</button>`).join("")}<button data-lvlc="__hand" data-ri="${i}" aria-pressed="${!!r.lvlHand}" aria-label="Écrire le niveau à la main">✎</button></div>
   <div class="cg" style="right:calc(${pc(1-GD[5])} + 4px);bottom:calc(${pc(1-GT)} + 4px)"><button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrég.</button></div>
   <div class="cg" style="right:4px;top:calc(${T} + 4px)">${tagBtns(i,r,0)}</div>
   ${r.ft||r.gr?`<span class="nt" style="left:calc(50% + 8px);bottom:6px">${esc([r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":""].filter(Boolean).join(", "))}</span>`:""}</div>`}
-function ceilBar(){const lv=[...new Set(P.rooms.map(r=>r.lvl).filter(Boolean))];if(!lv.length)return"";P.ceil=P.ceil||{};
-  return`<div class="ceil"><b>Hauteur des plafonds :</b>${lv.map(l=>`<button data-ceil="${esc(l)}" class="${P.ceil[l]?"":"miss"}">${esc(LVLL[l]||l)} · ${esc(P.ceil[l]||"à définir")}</button>`).join("")}</div>`}
-function ceilSheet(l){const sh=$("#sheet");sh._k=null;dimRoom=-1;P.ceil=P.ceil||{};
-  sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Hauteur du plafond · niveau ${esc(LVLL[l]||l)}</span><button class="btn" data-shx>Plus tard</button></h3><div class="pick">${CEIL.map(v=>`<button data-ceilv="${esc(v)}" data-ceill="${esc(l)}" aria-pressed="${P.ceil[l]===v}">${esc(v)}</button>`).join("")}</div><p class="hint">Une fois par niveau. Si une pièce est différente, écris-le dans sa note.</p>`;sh.classList.add("show")}
-const askCeil=l=>{P.ceil=P.ceil||{};if(l&&!P.ceil[l])setTimeout(()=>ceilSheet(l),150)};
+const ck=r=>(r.unit||"")+"|"+(r.lvl||"");
+const ceilTxt=v=>typeof v==="string"?v:v?(+v.f||0)+"′"+(v.i&&+v.i?" "+(+v.i)+"″":""):"";
+const unitOf=r=>r.unit||"N/A (maison)";
+function rowHead(r,i){P.ceil=P.ceil||{};const cv=P.ceil[ck(r)];return`<div class="rh"><button data-unitr="${i}">Logement : ${esc(unitOf(r))}</button><span class="sp"></span><button data-ceilr="${i}" class="${r.lvl&&!cv?"miss":""}">Plafond niv. ${esc((LVLL[r.lvl]||r.lvl||"").replace("1 · ",""))} : ${cv?esc(ceilTxt(cv)):"à définir"}</button></div>`}
+const udiv=(r,i)=>P.rooms.some(q=>q.unit)&&(i===0||(P.rooms[i-1].unit||"")!==(r.unit||""))?`<div class="udiv"><span>${esc(unitOf(r))}</span><button data-unitr="${i}">Renommer</button></div>`:"";
+let cv2={f:"",i:""},ccur="f",cKey="",cFresh=false;
+function ceilSheet(key,label){const sh=$("#sheet");sh._k=null;dimRoom=-1;P.ceil=P.ceil||{};if(key!==undefined){cKey=key;cv2=Object.assign({f:"",i:""},P.ceil[key]||{});ccur="f";cFresh=!!cv2.f;sh._lbl=label}
+  const bx=(k,v,ph,l)=>`<button class="bx ${ccur===k?"cur":""}" data-cbx="${k}"><b class="${v===""?"e":""}">${v===""?ph:v}${k==="f"?"′":"″"}</b><small>${l}</small></button>`;
+  sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Hauteur du plafond · ${esc(sh._lbl||"")}</span><button class="btn" data-shx>Plus tard</button><button class="btn k" data-cok>OK</button></h3><div class="cbx">${bx("f",cv2.f,"0","pieds")}${bx("i",cv2.i,"0","pouces")}</div><div class="kp">${["7","8","9","⌫","4","5","6","C","1","2","3","0"].map(k=>`<button class="${/\d/.test(k)?"":"f"}" data-cdk="${k}">${k==="⌫"?"⌫ Corriger":k==="C"?"Effacer":k}</button>`).join("")}</div><p class="hint">Une fois par niveau de chaque logement. Si une pièce est différente, écris-le dans sa note.</p>`;sh.classList.add("show")}
+function ceilKey(k){if(k==="C"){cv2={f:"",i:""};ccur="f"}else if(k==="⌫"){if(cv2[ccur]&&!cFresh)cv2[ccur]=cv2[ccur].slice(0,-1);else if(ccur==="i"){ccur="f";cv2.f=cv2.f.slice(0,-1)}cFresh=false}
+  else{if(cFresh){cv2[ccur]="";cFresh=false}if(ccur==="f"){if(cv2.f.length>=2)cv2.f="";cv2.f+=k;if(cv2.f.length===2){ccur="i";cFresh=!!cv2.i}}else{const v=cv2.i;if(v==="1"&&(k==="0"||k==="1"))cv2.i="1"+k;else cv2.i=k}}ceilSheet()}
+const askCeil=r=>{P.ceil=P.ceil||{};if(r&&r.lvl&&!P.ceil[ck(r)])setTimeout(()=>ceilSheet(ck(r),(r.unit?r.unit+" · ":"")+"niveau "+(LVLL[r.lvl]||r.lvl)),150)};
+const UNITS=["N/A (maison)","Logement 1","Logement 2","Logement 3","Logement 4","Logement 5","Logement 6","Commercial 1","Commercial 2"];
+let unitTarget=null;
+function unitSheet(target){unitTarget=target;const sh=$("#sheet");sh._k=null;dimRoom=-1;
+  sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>${target==="new"?"Nouveau logement":"Nom du logement"}</span><button class="btn" data-shx>Fermer</button></h3><div class="pick">${UNITS.map(u=>`<button data-unitv="${esc(u)}">${esc(u)}</button>`).join("")}</div><div class="new"><input id="unitIn" placeholder="Écrire (ex. Appartement 3, Sous-sol)"><button class="btn k" data-unitok>OK</button></div>`;sh.classList.add("show")}
+function applyUnit(name){name=name==="N/A (maison)"?"":name;const sh=$("#sheet");sh.classList.remove("show");
+  if(unitTarget==="new"){const last=P.rooms[P.rooms.length-1];newRoom();const r=P.rooms[P.rooms.length-1];r.unit=name;r.lvl=last?last.lvl:"RDC";if(D.mode==="ink")r.name="Ligne "+P.rooms.length;save();mesures();askCeil(r)}
+  else{const i=+unitTarget,old=P.rooms[i].unit||"";P.rooms.forEach((r,j)=>{if(j>=i&&(r.unit||"")===old)r.unit=name});save();mesures();askCeil(P.rooms[i])}}
 function inkLines(){
-  app.innerHTML=modeBar()+ceilBar()+`<p class="sample">Comme le FS papier : touche le niveau, puis écris la pièce, les dimensions (pi · po × pi · po) et le plancher. En bas : descriptif à gauche, note à droite (FT = fenêtre, GR = garde-robe). <button class="btn" data-mode="lines" style="min-height:34px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
-  ${P.rooms.map((r,i)=>`<div class="ir"><div class="cap">${esc([r.lvl,r.name,hasDim(r)?r.raw||fmt(r):"",flTxt(r),r.desc].filter(Boolean).join(" · "))}${hasDim(r)||r.floor||r.name?" (déjà saisi)":""}</div><div class="iw"><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${sgrid(r,i)}</div>${rowTools("r:"+r.id,i)}${audList("r:"+r.id)}</div>`).join("")}
-  <button class="btn k" data-addline style="margin-top:12px;width:100%">+ Ligne</button>${fab("s:m")}`;
+  app.innerHTML=modeBar()+`<p class="sample">Comme le FS papier : touche le niveau, puis écris la pièce, les dimensions (pi · po × pi · po) et le plancher. En bas : descriptif à gauche, note à droite (FT = fenêtre, GR = garde-robe). <button class="btn" data-mode="lines" style="min-height:34px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
+  ${P.rooms.map((r,i)=>`${udiv(r,i)}<div class="ir">${rowHead(r,i)}<div class="iw"><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${sgrid(r,i)}</div>${rowTools("r:"+r.id,i)}${audList("r:"+r.id)}</div>`).join("")}
+  <div class="addrow"><button class="btn k" data-addline>+ Ligne</button><button class="btn" data-addunit>+ Nouveau logement</button></div>${fab("s:m")}`;
   app.querySelectorAll("canvas[data-strip]").forEach(c=>initInk(c,c.dataset.strip));
 }
 const ROOMS_L=["Salon","Salle à manger","Cuisine","Cuisine / salle à manger","Hall d’entrée","Vestibule","Salle familiale","Chambre principale","Chambre 2","Chambre 3","Chambre 4","Chambre 5","Salle de bain","Salle d’eau","Bureau","Salle de lavage","Walk-in","Rangement","Atelier","Salle de jeux","Mezzanine","Verrière","Garage"];
 const flTxt=r=>r.floor==="Autre"&&r.floorTxt?r.floorTxt:r.floor;
 function lines(){
   const fo=v=>`<option value="">Plancher…</option>`+FLOOR.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
-  app.innerHTML=modeBar()+ceilBar()+`<p class="sample">Comme les lignes du FS. Touche les dimensions pour ouvrir le pavé numérique. Tout ce que tu entres ici est partagé avec le pavé et le manuscrit.</p>
+  app.innerHTML=modeBar()+`<p class="sample">Comme les lignes du FS. Touche les dimensions pour ouvrir le pavé numérique. Tout ce que tu entres ici est partagé avec le pavé et le manuscrit.</p>
   <div class="lhd"><span>Niveau</span><span>Pièce</span><span>Dimensions</span><span>Plancher</span><span></span></div>
-  ${P.rooms.map((r,i)=>`<div class="lr" data-ri="${i}"><div class="l1"><input data-lf="lvl" list="dl-l" value="${esc(r.lvl)}" aria-label="Niveau" placeholder="Niv.">${r.nmFree?`<span class="nmf"><input data-lf="name" value="${esc(r.name)}" aria-label="Pièce" placeholder="Écris la pièce"><button class="ic sm" data-nmlist="${i}" aria-label="Voir les choix">▾</button></span>`:`<button class="dimb nmb ${r.name?"":"bad"}" data-nmr="${i}">${r.name?esc(r.name):"Pièce…"}</button>`}<button class="dimb ${hasDim(r)||hasAud(r)||hasInk(r)?"":"bad"}" data-dimr="${i}">${hasDim(r)?esc(r.raw||fmt(r)):"Mesures…"}</button><select data-lf="floor" aria-label="Plancher">${fo(r.floor)}</select><span class="la">${micBtn("r:"+r.id)}<button class="x" data-lx="${i}" aria-label="Supprimer la pièce">Suppr.</button></span></div>
+  ${P.rooms.map((r,i)=>`${udiv(r,i)}<div class="lr" data-ri="${i}">${rowHead(r,i)}<div class="l1"><input data-lf="lvl" list="dl-l" value="${esc(r.lvl)}" aria-label="Niveau" placeholder="Niv.">${r.nmFree?`<span class="nmf"><input data-lf="name" value="${esc(r.name)}" aria-label="Pièce" placeholder="Écris la pièce"><button class="ic sm" data-nmlist="${i}" aria-label="Voir les choix">▾</button></span>`:`<button class="dimb nmb ${r.name?"":"bad"}" data-nmr="${i}">${r.name?esc(r.name):"Pièce…"}</button>`}<button class="dimb ${hasDim(r)||hasAud(r)||hasInk(r)?"":"bad"}" data-dimr="${i}">${hasDim(r)?esc(r.raw||fmt(r)):"Mesures…"}</button><select data-lf="floor" aria-label="Plancher">${fo(r.floor)}</select><span class="la">${micBtn("r:"+r.id)}<button class="x" data-lx="${i}" aria-label="Supprimer la pièce">Suppr.</button></span></div>
    <div class="l2">${r.floor==="Autre"?`<input data-lf="floorTxt" value="${esc(r.floorTxt||"")}" placeholder="Préciser le plancher" style="margin-bottom:6px">`:""}<input class="dsc" data-lf="desc" value="${esc(r.desc)}" aria-label="Description" placeholder="Descriptif (ex. lit bleu, mur rose)"><div class="tg">${tagBtns(i,r,1)}</div></div>${audList("r:"+r.id)}${hasInk(r)?`<p class="hint">Cette pièce a aussi une ligne manuscrite.</p>`:""}</div>`).join("")}
-  <button class="btn k" data-addline style="margin-top:12px;width:100%">+ Ligne</button>
+  <div class="addrow"><button class="btn k" data-addline>+ Ligne</button><button class="btn" data-addunit>+ Nouveau logement</button></div>
   <datalist id="dl-l">${LVL.map(n=>`<option value="${n}">`).join("")}</datalist><datalist id="dl-r">${ROOMS_L.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>${fab("s:m")}`;
 }
 const dimEditor=(r,attr)=>{const bx=(k,v,ph,lbl)=>`<button class="bx ${cur===k?"cur":""} ${pulse===k?"pulse":""}" data-bx="${k}"><b class="${v===""?"e":""}">${v===""?ph:v}${k[1]==="f"?"′":"″"}</b><small>${lbl}</small></button>`;const a=area(r);
@@ -566,8 +595,9 @@ function mesures(){
   if(D.mode==="ink")return inkLines();
   room=Math.min(room,P.rooms.length-1);const r=P.rooms[room];
   const lvlOther=r.lvl&&!LVL.includes(r.lvl),nmOther=!!r.name&&!ROOMS.includes(r.name)&&!/^Chambre \d/.test(r.name);
-  app.innerHTML=modeBar()+ceilBar()+`<div class="ms"><div class="rooms">${P.rooms.map((x,i)=>`<button class="rm ${i===room?"cur":""} ${roomOk(x)?"":"bad"}" data-r="${i}"><b>${esc((x.lvl?x.lvl+" · ":"")+(x.name||"Sans nom"))}</b><span>${esc(roomTxt(x))}</span></button>`).join("")}<button class="rm" data-r="new"><b>+ Pièce</b><span>Ajouter</span></button></div>
+  app.innerHTML=modeBar()+`<div class="ms"><div class="rooms">${P.rooms.map((x,i)=>`<button class="rm ${i===room?"cur":""} ${roomOk(x)?"":"bad"}" data-r="${i}"><b>${esc((x.lvl?x.lvl+" · ":"")+(x.name||"Sans nom"))}</b><span>${esc(roomTxt(x))}</span></button>`).join("")}<button class="rm" data-r="new"><b>+ Pièce</b><span>Ajouter</span></button><button class="rm" data-addunit><b>+ Logement</b><span>Nouveau</span></button></div>
   <div class="ed">
+   ${rowHead(r,room)}
    <label class="l">1 · Étage</label><div class="seg" data-g="lvl">${LVL.map(n=>`<button aria-pressed="${r.lvl===n}" data-val="${esc(n)}">${LVLL[n]}</button>`).join("")}<button data-val="__autre" aria-pressed="${lvlOther}">Autre…</button></div>
    ${lvlOther||r.lvl===""&&lvlAsk?`<input class="ds" id="lv" data-lv value="${esc(r.lvl)}" placeholder="Ex. 4e étage, mezzanine" style="margin-top:8px">`:""}
    <label class="l">2 · Pièce</label><div class="seg" data-g="name">${ROOMS.map(n=>`<button aria-pressed="${r.name===n||(n==="Chambre"&&/^Chambre \d/.test(r.name))}" data-val="${esc(n)}">${esc(n)}</button>`).join("")}<button data-val="__autre" aria-pressed="${nmOther}">Autre / renommer…</button></div>
@@ -580,7 +610,7 @@ function mesures(){
    ${r.floor==="Autre"?`<input class="ds" data-fo value="${esc(r.floorTxt||"")}" placeholder="Préciser le plancher" style="margin-top:8px">`:""}
    <button class="btn k" data-k="next" style="margin-top:18px;width:100%;min-height:56px">Pièce suivante ›</button>
    <label class="l">Fenêtres et garde-robes</label><div class="tg">${tagBtns(room,r,0)}</div>
-   <label class="l">Notes de la pièce</label><div class="acts">${micBtn("r:"+r.id,0,"Note vocale de la pièce")}<button class="mic" data-pad="r:${r.id}">${PEN}<span>Écrire une note de la pièce</span></button></div>${audList("r:"+r.id)}${inkThumb("r:"+r.id)}${P.kt&&P.kt["r:"+r.id]?`<div class="ktxt">${esc(P.kt["r:"+r.id])}</div>`:""}
+   <label class="l">Notes de la pièce</label><div class="acts">${micBtn("r:"+r.id,0,"Note vocale de la pièce")}<button class="mic" data-pad="r:${r.id}">${PEN}<span>Écrire une note de la pièce</span></button></div>${audList("r:"+r.id)}${inkThumb("rn:"+r.id)}${P.kt&&P.kt["rn:"+r.id]?`<div class="ktxt">${esc(P.kt["rn:"+r.id])}</div>`:""}
    <p class="hint">Une pièce dictée compte comme faite : l’audio sera transcrit ensuite. Les boutons ronds en bas à droite font la même chose.</p>
    <button class="btn" data-a="delr" style="margin-top:18px">Supprimer cette pièce</button>
   </div></div>${fab("r:"+r.id)}`;
@@ -590,7 +620,7 @@ let dimRoom=-1;
 function pickRoom(i){const sh=$("#sheet"),r=P.rooms[i];dimRoom=-1;sh._k=null;
   sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Pièce · ligne ${i+1}</span><button class="btn" data-shx>Fermer</button></h3><div class="pick"><button class="man" data-pman="${i}">✎ Écrire manuellement</button>${ROOMS_L.map(n=>`<button data-pn="${esc(n)}" data-pi="${i}" aria-pressed="${r.name===n}">${esc(n)}</button>`).join("")}</div>`;
   sh.classList.add("show")}
-function rePersistStrip(r){const k="r:"+r.id;if(!P.ink[k])return;const c=app.querySelector(`canvas[data-strip="${CSS.escape(k)}"]`);if(c)persist(k,exportInk(c,1))}
+function rePersistStrip(r){const k="r:"+r.id;if(P.ink[k]){P.inkV[k]=Date.now();save()}}
 function closeSheet(){const sh=$("#sheet");sh.classList.remove("show");sh.style.transform="";if(view==="m")render()}
 {let y0=null;const sh=$("#sheet");
   sh.addEventListener("touchstart",e=>{if(e.target.closest(".grab,h3")&&!e.target.closest("button:not(.grab)")){y0=e.touches[0].clientY;sh.style.transition="none"}},{passive:true});
@@ -647,54 +677,75 @@ function summary0(){
   const L=["FS – "+P.addr,""];
   F.forEach(f=>{let v="";if(P.na[f.id])v="N/A";else if(f.c)v=f.c.filter(c=>P.cnt[f.id+"|"+c]).map(c=>c+" "+P.cnt[f.id+"|"+c]).join(", ");else if(f.n)v=(P.notes||"").trim();else{v=(P.sel[f.id]||[]).map(o=>o==="Autre"&&P.txt[f.id]?"Autre : "+P.txt[f.id]:o).join(", ");if(v&&P.pre[f.id]&&!P.ok[f.id])v+=" (non confirmé)"}const n=(P.aud["q:"+f.id]||[]).length;L.push(f.t+" : "+(v||"—")+(n?` [${n} note${n>1?"s":""} vocale${n>1?"s":""}]`:""))});
   const gn=(P.aud["g:fiche"]||[]).length;if(gn||P.ink["g:fiche"]||(P.kt&&P.kt["g:fiche"]))L.push("","NOTES GÉNÉRALES : "+[gn?gn+" note(s) vocale(s)":"",P.ink["g:fiche"]?"note manuscrite":"",P.kt&&P.kt["g:fiche"]?P.kt["g:fiche"]:""].filter(Boolean).join(" · "));
-  if(P.ceil&&Object.keys(P.ceil).length)L.push("","PLAFONDS : "+Object.entries(P.ceil).map(([l,v])=>(LVLL[l]||l)+" "+v).join(" · "));
-  L.push("","PIÈCES");P.rooms.forEach(r=>{const n=(P.aud["r:"+r.id]||[]).length;if(P.ink["r:"+r.id])L.push(`${r.name} : [ligne manuscrite]`);L.push(`${r.lvl} · ${r.name} · ${hasDim(r)?(r.raw||fmt(r)):"—"} · ${r.floor==="Autre"&&r.floorTxt?r.floorTxt:(r.floor||"—")}${r.desc?" · "+r.desc:""}${tagTxt(r)?" · "+tagTxt(r):""}${P.kt&&P.kt["r:"+r.id]?" · Note : "+P.kt["r:"+r.id]:""}${n?` [${n} note${n>1?"s":""} vocale${n>1?"s":""}]`:""}`)});
+  if(P.ceil&&Object.keys(P.ceil).length)L.push("","PLAFONDS : "+Object.entries(P.ceil).map(([k,v])=>{const[u,l]=k.split("|");return(u?u+" ":"")+(LVLL[l]||l)+" "+(typeof v==="object"?ceilTxt(v):v)}).join(" · "));
+  L.push("","PIÈCES");P.rooms.forEach(r=>{const n=(P.aud["r:"+r.id]||[]).length;if(P.ink["r:"+r.id])L.push(`${r.name} : [ligne manuscrite]`);L.push(`${r.unit?r.unit+" · ":""}${r.lvlHand?"(niveau à la main)":r.lvl} · ${r.name} · ${hasDim(r)?(r.raw||fmt(r)):"—"} · ${r.floor==="Autre"&&r.floorTxt?r.floorTxt:(r.floor||"—")}${r.desc?" · "+r.desc:""}${tagTxt(r)?" · "+tagTxt(r):""}${P.kt&&P.kt["r:"+r.id]?" · Note : "+P.kt["r:"+r.id]:""}${n?` [${n} note${n>1?"s":""} vocale${n>1?"s":""}]`:""}`)});
   return L.join("\n");
 }
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>';
 const inkPath=(p,k)=>folder(p)+"/manuscrit/"+slug(itemName(p,k))+".png";
 const inkThumb=k=>P.ink[k]?`<img class="inkth" data-inkimg="${esc(P.ink[k])}" data-rp="${P.inkUp&&P.inkUp[k]?esc(inkPath(P,k)):""}" data-pad="${esc(k)}" alt="Note manuscrite">`:"";
-let penSeen=false,inkTool="pen",lastInk=null;
-const toolBtns=()=>`<button data-tool="pen" aria-pressed="${inkTool==="pen"}">Crayon</button>${[["e12","Gomme fine"],["e28","Gomme moyenne"],["e60","Grosse gomme"]].map(([v,l])=>`<button data-tool="${v}" aria-pressed="${inkTool===v}">${l}</button>`).join("")}<button data-undo>↶ Annuler le trait</button>`;
+let penSeen=false,inkTool="pen",lastInk=null,penSize=2,penColor="#16245c",erSize=28,toolOpen=null;
+const PCOL=["#16245c","#111111","#d32f2f","#1d63d8","#1f9d55"];
+const ICO2={hl:'<svg viewBox="0 0 24 24"><path d="M9 15l-4 5h6l2-2"/><path d="M9 15l7-11 4 3-7 11z"/></svg>',er:'<svg viewBox="0 0 24 24"><path d="M4 16l9-10 7 6-8 9H7z"/><path d="M9 21h11"/></svg>'};
+function toolPart(){const dot=d=>`<span class="dot" style="width:${d}px;height:${d}px;background:currentColor"></span>`;
+  return`<button class="ic" data-tool="pen" aria-pressed="${inkTool==="pen"}" aria-label="Crayon">${ICO.pen}</button>${toolOpen==="pen"?[1,2,3].map(n=>`<button class="ic sz" data-psz="${n}" aria-pressed="${penSize===n}" aria-label="Taille ${n}">${dot(n*3)}</button>`).join("")+PCOL.map(c=>`<button class="sw2" data-pcol="${c}" aria-pressed="${penColor===c}" style="background:${c}" aria-label="Couleur"></button>`).join(""):""}<button class="ic" data-tool="hl" aria-pressed="${inkTool==="hl"}" aria-label="Surligneur">${ICO2.hl}</button><button class="ic" data-tool="er" aria-pressed="${inkTool==="er"}" aria-label="Gomme">${ICO2.er}</button>${toolOpen==="er"?[[12,6],[28,11],[60,17]].map(([z,d])=>`<button class="ic sz" data-esz="${z}" aria-pressed="${erSize===z}" aria-label="Gomme ${z}"><span class="dot" style="width:${d}px;height:${d}px"></span></button>`).join(""):""}<button class="ic" data-undo aria-label="Annuler le dernier trait">${ICO.undo}</button>`}
+const refreshTools=()=>document.querySelectorAll(".tl").forEach(e=>e.innerHTML=toolPart());
+function toolClick(b){if(b.dataset.tool){const t=b.dataset.tool;if(inkTool===t&&t!=="hl")toolOpen=toolOpen===t?null:t;else{inkTool=t;toolOpen=t==="hl"?null:t}}
+  else if(b.dataset.psz){penSize=+b.dataset.psz;inkTool="pen"}else if(b.dataset.pcol){penColor=b.dataset.pcol;inkTool="pen"}else if(b.dataset.esz){erSize=+b.dataset.esz;inkTool="er"}
+  else if(b.hasAttribute("data-undo")){const c=b.dataset.undok?app.querySelector(`canvas[data-strip="${CSS.escape(b.dataset.undok)}"]`):lastInk;if(c&&c._undo)c._undo();return}
+  $("#ecur").style.display="none";refreshTools()}
+const toolBtns=()=>`<span class="tl">${toolPart()}</span>`;
 function initInk(c,k,src){
   const w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;
-  const x=c.getContext("2d");x.scale(dpr,dpr);x.lineCap=x.lineJoin="round";x.strokeStyle="#16245c";
-  let last=null,dirty=false;
-  c._clear=()=>{x.clearRect(0,0,w,h);dirty=true;hist.length=0};const hist=[];
-  c._undo=()=>{if(!hist.length){toast("Rien à annuler");return}x.putImageData(hist.pop(),0,0);if(c.dataset.strip)persist(k,exportInk(c,1))};
+  const x=c.getContext("2d");x.scale(dpr,dpr);x.lineCap=x.lineJoin="round";
+  if(c._ov)c._ov.remove();const ov=document.createElement("canvas");ov.className="ovl";ov.width=c.width;ov.height=c.height;ov.style.width=w+"px";ov.style.height=h+"px";ov.style.left=c.offsetLeft+"px";ov.style.top=c.offsetTop+"px";c.after(ov);c._ov=ov;
+  const o=ov.getContext("2d");o.scale(dpr,dpr);o.lineCap=o.lineJoin="round";
+  let pts=null,dirty=false,hold=null,straight=false;const hist=[];
+  c._clear=()=>{x.clearRect(0,0,w,h);dirty=true;hist.length=0;if(c.dataset.strip)persist(k,c.toDataURL("image/png"))};
+  c._undo=()=>{if(!hist.length){toast("Rien à annuler");return}x.putImageData(hist.pop(),0,0);if(c.dataset.strip)persist(k,c.toDataURL("image/png"))};
   const load=d=>{if(!d)return;const im=new Image();im.onload=()=>x.drawImage(im,0,0,w,h);im.src=d};
   if(src!==undefined)load(src);else if(P.ink[k])idbDo("get",P.ink[k]).then(async d=>{if(!d&&P.inkUp&&P.inkUp[k]){const b=await ghBlob(inkPath(P,k));if(b){d=await blobURL(b);idbDo("put",d,P.ink[k])}}load(d)});
+  const drawLive=()=>{o.clearRect(0,0,w,h);if(!pts||pts.length<1)return;const P2=straight?[pts[0],pts[pts.length-1]]:pts;
+    if(inkTool==="hl"){o.globalAlpha=1;o.strokeStyle="#ffd400";o.lineWidth=18;o.lineCap="butt";o.beginPath();o.moveTo(P2[0].x,P2[0].y);P2.forEach(q=>o.lineTo(q.x,q.y));o.stroke();o.lineCap="round";ov.style.opacity=.4;return}
+    ov.style.opacity=1;o.strokeStyle=penColor;const base=[0,1.1,2.1,3.6][penSize];
+    if(straight){o.lineWidth=base*1.4;o.beginPath();o.moveTo(P2[0].x,P2[0].y);o.lineTo(P2[1].x,P2[1].y);o.stroke();return}
+    for(let n=1;n<P2.length;n++){o.lineWidth=base*(.55+(P2[n].p||.5));o.beginPath();o.moveTo(P2[n-1].x,P2[n-1].y);o.lineTo(P2[n].x,P2[n].y);o.stroke()}};
   c.addEventListener("touchstart",e=>{const t=e.touches[0];if(t&&t.touchType==="stylus")e.preventDefault()},{passive:false});
   c.addEventListener("pointerdown",e=>{if(e.pointerType==="pen")penSeen=true;else if(e.pointerType==="touch"&&penSeen)return;
-    c.setPointerCapture(e.pointerId);lastInk=c;hist.push(x.getImageData(0,0,c.width,c.height));if(hist.length>20)hist.shift();const r=c.getBoundingClientRect();last={x:e.clientX-r.left,y:e.clientY-r.top}});
-  c.addEventListener("pointermove",e=>{if(!last||(e.pointerType==="touch"&&penSeen))return;const r=c.getBoundingClientRect();
-    for(const ev of(e.getCoalescedEvents?e.getCoalescedEvents():[e])){const p={x:ev.clientX-r.left,y:ev.clientY-r.top};
-      const er=inkTool!=="pen";x.globalCompositeOperation=er?"destination-out":"source-over";x.lineWidth=er?+inkTool.slice(1):ev.pointerType==="pen"?.8+(ev.pressure||.5)*2.6:2;x.beginPath();x.moveTo(last.x,last.y);x.lineTo(p.x,p.y);x.stroke();last=p}dirty=true});
-  const end=()=>{if(!last)return;last=null;if(dirty&&c.dataset.strip){dirty=false;persist(k,exportInk(c,1))}};
-  c.addEventListener("pointerup",e=>{end();$("#ecur").style.display="none"});c.addEventListener("pointerleave",()=>{$("#ecur").style.display="none"});
-  c.addEventListener("pointermove",e=>{const ec=$("#ecur");if(inkTool==="pen"||(e.pointerType==="touch"&&penSeen)){ec.style.display="none";return}const z=+inkTool.slice(1);ec.style.width=ec.style.height=z+"px";ec.style.left=e.clientX+"px";ec.style.top=e.clientY+"px";ec.style.display="block"});c.addEventListener("pointercancel",()=>{last=null});
+    c.setPointerCapture(e.pointerId);lastInk=c;hist.push(x.getImageData(0,0,c.width,c.height));if(hist.length>20)hist.shift();const r=c.getBoundingClientRect();
+    pts=[{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pointerType==="pen"?e.pressure:.5}];straight=false;clearTimeout(hold)});
+  c.addEventListener("pointermove",e=>{const ec=$("#ecur");if(inkTool==="er"&&!(e.pointerType==="touch"&&penSeen)){ec.style.width=ec.style.height=erSize+"px";ec.style.left=e.clientX+"px";ec.style.top=e.clientY+"px";ec.style.display="block"}else ec.style.display="none";
+    if(!pts||(e.pointerType==="touch"&&penSeen))return;const r=c.getBoundingClientRect();
+    for(const ev of(e.getCoalescedEvents?e.getCoalescedEvents():[e])){const q={x:ev.clientX-r.left,y:ev.clientY-r.top,p:ev.pointerType==="pen"?ev.pressure:.5},l=pts[pts.length-1];
+      if(inkTool==="er"){x.save();x.globalCompositeOperation="destination-out";x.lineWidth=erSize;x.beginPath();x.moveTo(l.x,l.y);x.lineTo(q.x,q.y);x.stroke();x.restore();pts.push(q);dirty=true;continue}
+      if(Math.hypot(q.x-l.x,q.y-l.y)>2.5){pts.push(q);if(!straight){clearTimeout(hold);hold=setTimeout(()=>{if(pts&&pts.length>6){straight=true;drawLive()}},550)}}}
+    if(inkTool!=="er"){drawLive();dirty=true}});
+  const end=()=>{clearTimeout(hold);if(!pts)return;if(inkTool!=="er"){x.save();x.globalAlpha=inkTool==="hl"?.4:1;x.setTransform(1,0,0,1,0,0);x.drawImage(ov,0,0);x.restore();o.clearRect(0,0,w,h)}
+    pts=null;straight=false;if(dirty&&c.dataset.strip){dirty=false;persist(k,c.toDataURL("image/png"))}};
+  c.addEventListener("pointerup",()=>{end();$("#ecur").style.display="none"});c.addEventListener("pointerleave",()=>{$("#ecur").style.display="none"});c.addEventListener("pointercancel",()=>{clearTimeout(hold);pts=null;o.clearRect(0,0,w,h)});
 }
-function exportInk(c,strip){const o=document.createElement("canvas");o.width=c.width;o.height=c.height;const x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,o.width,o.height);
-  if(strip){const sc=o.width/c.clientWidth,W=o.width,H=o.height*GT,r=P.rooms.find(q=>"r:"+q.id===c.dataset.strip)||{};x.strokeStyle="#c8c8d0";x.lineWidth=2;x.fillStyle="#8a8a92";x.font=(13*sc)+"px sans-serif";
-    const vl=(f,y0,y1,d)=>{x.setLineDash(d?[6*sc,5*sc]:[]);x.beginPath();x.moveTo(f*W,y0);x.lineTo(f*W,y1);x.stroke();x.setLineDash([])};
+function composeInk(d,k,p){return new Promise(res=>{const im=new Image();im.onload=()=>{const o=document.createElement("canvas");o.width=im.width;o.height=im.height;const x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,o.width,o.height);
+  if(k.startsWith("r:")){const W=o.width,H=o.height*GT,sc=W/1100,r=p.rooms.find(q=>"r:"+q.id===k)||{};x.strokeStyle="#c8c8d0";x.lineWidth=2;x.fillStyle="#8a8a92";x.font=(13*sc)+"px sans-serif";
+    const vl=(f,y0,y1,dd)=>{x.setLineDash(dd?[6*sc,5*sc]:[]);x.beginPath();x.moveTo(f*W,y0);x.lineTo(f*W,y1);x.stroke();x.setLineDash([])};
     [GC[1],GC[2],GC[3]].forEach(f=>vl(f,0,H));[GD[1],GD[2],GD[3],GD[4]].forEach(f=>vl(f,0,H,1));x.beginPath();x.moveTo(0,H);x.lineTo(W,H);x.stroke();vl(.5,H,o.height);
     [[0,"Niveau"],[GC[1],"Pièce"],[GD[0],"pi"],[GD[1],"po"],[GD[3],"pi"],[GD[4],"po"],[GC[3],"Plancher"]].forEach(([f,l])=>x.fillText(l,f*W+6*sc,15*sc));
-    x.fillText("Descriptif :",6*sc,H+15*sc);x.fillText("Note :",.5*W+6*sc,H+15*sc);
-    x.font="bold "+(26*sc)+"px sans-serif";x.fillStyle="#b8b8c0";x.fillText("×",(GD[2]+GD[3])/2*W-8*sc,H/2+9*sc);
-    x.fillStyle="#1d63d8";x.font="bold "+(14*sc)+"px sans-serif";
-    if(r.lvl)x.fillText("["+(LVLL[r.lvl]||r.lvl)+"]",6*sc,H-8*sc);if(r.irr)x.fillText("[irrégulière]",GD[3]*W+4*sc,H-8*sc);
-    const t=[r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":""].filter(Boolean).join(", ");if(t)x.fillText("["+t+"]",.5*W+8*sc,o.height-8*sc)}
-  x.drawImage(c,0,0);return o.toDataURL("image/png")}
+    x.fillText("Descriptif :",6*sc,H+15*sc);x.fillText("Note :",.5*W+6*sc,H+15*sc);x.font="bold "+(26*sc)+"px sans-serif";x.fillStyle="#b8b8c0";x.fillText("×",(GD[2]+GD[3])/2*W-8*sc,H/2+9*sc);
+    x.fillStyle="#1d63d8";x.font="bold "+(14*sc)+"px sans-serif";const lv=r.lvlHand?"niveau à la main":(LVLL[r.lvl]||r.lvl);
+    if(lv)x.fillText("["+lv+"]",6*sc,H-8*sc);if(r.irr)x.fillText("[irrégulière]",GD[3]*W+4*sc,H-8*sc);
+    const t=[r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":""].filter(Boolean).join(", ");if(t)x.fillText("["+t+"]",.5*W+8*sc,o.height-8*sc);
+    const cv=p.ceil&&p.ceil[ck(r)];x.fillText("[Logement : "+(r.unit||"N/A")+(cv?" · plafond "+ceilTxt(cv):"")+"]",GC[3]*W+6*sc,H-8*sc)}
+  x.drawImage(im,0,0);res(o.toDataURL("image/png"))};im.onerror=()=>res(d);im.src=d})}
+function exportInk(c){return c.toDataURL("image/png")}
 async function persist(k,d){const id=P.id+"|ink|"+k;await idbDo("put",d,id);P.ink[k]=id;P.inkV[k]=Date.now();save()}
 let padK=null;
-function openPad(k){padK=k;const f=k.startsWith("q:")?F.find(x=>x.id===k.slice(2)):null,r=k.startsWith("r:")?P.rooms.find(x=>"r:"+x.id===k):null;
-  $("#padT").textContent="Écrire à la main · "+(f?f.t:r?r.name:"");$("#pad").classList.add("show");
+function openPad(k){if(k.startsWith("r:"))k="rn:"+k.slice(2);padK=k;const f=k.startsWith("q:")?F.find(x=>x.id===k.slice(2)):null,r=k.startsWith("rn:")?P.rooms.find(x=>"rn:"+x.id===k):null;
+  $("#padT").textContent="Écrire à la main · "+(f?f.t:r?r.name:"");$("#pad").classList.add("show");refreshTools();
   const c=$("#padC"),n=c.cloneNode();n.hidden=false;c.replaceWith(n);P.kt=P.kt||{};$("#padTx").value=P.kt[k]||"";$("#padTx").hidden=true;$("#padKb").textContent="Clavier";initInk(n,k);lastInk=n;}
 $("#padClr").addEventListener("click",()=>ask("Tout effacer dans cette note ?").then(ok=>{if(ok){$("#padC")._clear();$("#padTx").value=""}}));
 $("#padKb").addEventListener("click",()=>{const t=$("#padTx"),c=$("#padC");const kb=t.hidden;t.hidden=!kb;c.hidden=kb;$("#padKb").textContent=kb?"Crayon / dessin":"Clavier";if(kb)t.focus()});
-$("#padTools").addEventListener("click",e=>{const b=e.target.closest("[data-tool],[data-undo]");if(!b)return;if(b.dataset.tool){inkTool=b.dataset.tool;$("#ecur").style.display="none";document.querySelectorAll("[data-tool]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tool===inkTool))}else{const c=$("#padC");c._undo&&c._undo()}});
+$("#padTools").addEventListener("click",e=>{const b=e.target.closest("[data-tool],[data-undo],[data-psz],[data-pcol],[data-esz]");if(b)toolClick(b)});
 $("#padNo").addEventListener("click",()=>{$("#pad").classList.remove("show");padK=null});
-$("#padOk").addEventListener("click",async()=>{const k=padK;$("#pad").classList.remove("show");if(!k)return;P.kt=P.kt||{};const tx=$("#padTx").value.trim();if(tx)P.kt[k]=tx;else delete P.kt[k];await persist(k,exportInk($("#padC"),0));toast("Note enregistrée");if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()});
+$("#padOk").addEventListener("click",async()=>{const k=padK;$("#pad").classList.remove("show");if(!k)return;P.kt=P.kt||{};const tx=$("#padTx").value.trim();if(tx)P.kt[k]=tx;else delete P.kt[k];await persist(k,$("#padC").toDataURL("image/png"));toast("Note enregistrée");if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()});
 new MutationObserver(()=>app.querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(async b=>{if(!b&&au.dataset.rp){b=await ghBlob(au.dataset.rp);if(b)idbDo("put",b,au.dataset.aud)}if(b)au.src=URL.createObjectURL(b);else{const s=document.createElement("span");s.className="lbl";s.textContent=au.dataset.up?"(enregistrée sur un autre appareil)":"(audio introuvable)";au.replaceWith(s)}})})).observe(app,{childList:true,subtree:true});
 new MutationObserver(()=>app.querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(async d=>{if(!d&&im.dataset.rp){const b=await ghBlob(im.dataset.rp);if(b){d=await blobURL(b);idbDo("put",d,im.dataset.inkimg)}}if(d)im.src=d})})).observe(app,{childList:true,subtree:true});
 function render(){applyDev();({home,fiche,q:questions,m:mesures,s:check,reg:settings})[view]()}
@@ -703,9 +754,11 @@ app.addEventListener("click",e=>{
   const b=e.target.closest("button,input[type=checkbox],img[data-pad]");if(!b)return;
   if(b.dataset.pad){openPad(b.dataset.pad);return}
   if(b.dataset.iclr){const k=b.dataset.iclr;ask("Effacer cette ligne écrite à la main ?").then(ok=>{if(!ok)return;const c=app.querySelector(`canvas[data-strip="${CSS.escape(k)}"]`);if(c)c._clear();if(P.ink[k])idbDo("delete",P.ink[k]);delete P.ink[k];delete P.inkV[k];save()});return}
-  if(b.dataset.lvlc){const r=P.rooms[+b.dataset.ri];r.lvl=b.dataset.lvlc;save();rePersistStrip(r);mesures();askCeil(r.lvl);return}
+  if(b.dataset.lvlc){const r=P.rooms[+b.dataset.ri];if(b.dataset.lvlc==="__hand"){r.lvlHand=r.lvlHand?0:1;if(r.lvlHand)r.lvl=""}else{r.lvl=b.dataset.lvlc;r.lvlHand=0}save();rePersistStrip(r);mesures();askCeil(r);return}
+  if(b.dataset.unitr!==undefined){unitSheet(b.dataset.unitr);return}
+  if(b.hasAttribute("data-addunit")){unitSheet("new");return}
+  if(b.dataset.ceilr!==undefined){const r=P.rooms[+b.dataset.ceilr];if(!r.lvl){toast("Choisis d’abord le niveau");return}ceilSheet(ck(r),(r.unit?r.unit+" · ":"")+"niveau "+(LVLL[r.lvl]||r.lvl));return}
   if(b.dataset.tag){const r=P.rooms[b.dataset.ri!==undefined?+b.dataset.ri:room],t=b.dataset.tag;if(t==="irr")r.irr=r.irr?0:1;else{const n=+b.dataset.n;r[t]=r[t]==n?0:n}save();rePersistStrip(r);mesures();return}
-  if(b.dataset.ceil){ceilSheet(b.dataset.ceil);return}
   if(b.dataset.mic){micClick(b.dataset.mic);return}
   if(b.dataset.notes){notesSheet(b.dataset.notes);return}
   if(b.dataset.dimr!==undefined){dimRoom=+b.dataset.dimr;cur="lf";fresh=P.rooms[dimRoom].lf!=="";dimSheet();return}
@@ -713,8 +766,8 @@ app.addEventListener("click",e=>{
   if(b.dataset.del){const k=b.dataset.del,i=+b.dataset.i;ask("Supprimer la note vocale "+(i+1)+" ?").then(ok=>{if(!ok)return;const l=P.aud[k]||[],a=l.splice(i,1)[0];if(a&&!a.demo)idbDo("delete",a.id);save();refreshMic(k);toast("Note supprimée")});return}
   if(b.dataset.mode){D.mode=b.dataset.mode;store();mesures();return}
   if(b.dataset.bx){cur=b.dataset.bx;fresh=true;mesures();return}
-  if(b.dataset.tool){inkTool=b.dataset.tool;$("#ecur").style.display="none";document.querySelectorAll("[data-tool]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tool===inkTool));return}
-  if(b.hasAttribute("data-undo")){if(lastInk&&lastInk._undo)lastInk._undo();return}
+  if(b.dataset.tool||b.dataset.psz||b.dataset.pcol||b.dataset.esz){toolClick(b);return}
+  if(b.hasAttribute("data-undo")){toolClick(b);return}
   if(b.dataset.undok){const c=app.querySelector(`canvas[data-strip="${CSS.escape(b.dataset.undok)}"]`);if(c&&c._undo)c._undo();return}
   if(b.dataset.nmr!==undefined){pickRoom(+b.dataset.nmr);return}
   if(b.dataset.nmlist!==undefined){P.rooms[+b.dataset.nmlist].nmFree=0;store();pickRoom(+b.dataset.nmlist);return}
@@ -745,7 +798,7 @@ app.addEventListener("click",e=>{
   }
   if(b.dataset.r!==undefined){if(b.dataset.r==="new")newRoom();else room=+b.dataset.r;cur="lf";mesures();return}
   const g=b.closest(".seg");
-  if(g){const r=P.rooms[room],v=b.dataset.val;if(g.dataset.g==="lvl"&&v==="__autre"){r.lvl="";lvlAsk=true;save();mesures();const i=$("#lv");if(i)i.focus();return}if(g.dataset.g==="lvl"){lvlAsk=false;askCeil(v)}if(g.dataset.g==="name"){if(v==="__autre"){r.name="";save();mesures();const i=$("#rn");i.focus();return}r.name=v==="Chambre"?nextCh(r):v}else r[g.dataset.g]=v;save();mesures();return}
+  if(g){const r=P.rooms[room],v=b.dataset.val;if(g.dataset.g==="lvl"&&v==="__autre"){r.lvl="";lvlAsk=true;save();mesures();const i=$("#lv");if(i)i.focus();return}if(g.dataset.g==="lvl"){lvlAsk=false;setTimeout(()=>askCeil(P.rooms[room]),0)}if(g.dataset.g==="name"){if(v==="__autre"){r.name="";save();mesures();const i=$("#rn");i.focus();return}r.name=v==="Chambre"?nextCh(r):v}else r[g.dataset.g]=v;save();mesures();return}
   if(b.dataset.k){key(b.dataset.k);const nb=app.querySelector(`.kp [data-k="${CSS.escape(b.dataset.k)}"]`);if(nb){nb.classList.add("hit");setTimeout(()=>nb.classList.remove("hit"),160)}return}
   if(b.dataset.a==="delr"){const r=P.rooms[room];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(room,1);room=Math.max(0,room-1);save();P.rooms.length?mesures():go("fiche")});return}
   if(b.dataset.na){P.na[b.dataset.na]=1;save();check();return}
@@ -776,7 +829,7 @@ app.addEventListener("input",e=>{
   if(e.target.matches("[data-fo]")){P.rooms[room].floorTxt=e.target.value;save()}
   const lf=e.target.dataset.lf;
   if(lf&&lf!=="dims"){P.rooms[+e.target.closest(".lr").dataset.ri][lf]=e.target.value;save();if(lf==="floor")lines()}
-  if(lf==="lvl"&&LVL.includes(e.target.value))askCeil(e.target.value);
+  if(lf==="lvl"&&LVL.includes(e.target.value))askCeil(P.rooms[+e.target.closest(".lr").dataset.ri]);
 });
 app.addEventListener("change",e=>{
   if(e.target.dataset.lf!=="dims")return;
@@ -813,7 +866,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="1.9";
+const APPV="2.0";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -844,7 +897,7 @@ async function put(path,content,msg){
   const r=await gh(path,{method:"PUT",body:JSON.stringify({message:msg,content,...(sha?{sha}:{})})});
   shas[path]=r.content.sha;
 }
-const itemName=(p,k)=>{if(k==="g:fiche")return"Note generale";if(k==="s:q")return"Section Questions";if(k==="s:m")return"Section Mesures";if(k==="s:s")return"Section Verifier";if(k.startsWith("q:")){const f=F.find(x=>x.id===k.slice(2));return f?f.t:k}const r=p.rooms.find(x=>"r:"+x.id===k);return r?(r.name||"Piece")+(r.desc?" "+r.desc:""):k};
+const itemName=(p,k)=>{if(k==="g:fiche")return"Note generale";if(k==="s:q")return"Section Questions";if(k==="s:m")return"Section Mesures";if(k==="s:s")return"Section Verifier";if(k.startsWith("rn:")){const r=p.rooms.find(x=>"rn:"+x.id===k);return(r?r.name||"Piece":"Piece")+" note"}if(k.startsWith("q:")){const f=F.find(x=>x.id===k.slice(2));return f?f.t:k}const r=p.rooms.find(x=>"r:"+x.id===k);return r?(r.name||"Piece")+(r.desc?" "+r.desc:""):k};
 async function testGH(){const m=$("#ghMsg");if(m)m.textContent="Test en cours…";
   try{if(!GH.owner||!GH.repo||!GH.token)throw new Error("Remplis les trois cases");const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}`,{headers:{Authorization:"Bearer "+GH.token}});
     if(!r.ok)throw new Error(r.status===404?"Espace introuvable ou clé sans accès (404)":r.status===401?"Clé refusée (401)":"GitHub "+r.status);
@@ -877,7 +930,7 @@ async function pushOne(p){
     a.file="audio/"+slug(itemName(p,k))+"-note"+(i+1)+"-"+a.id.split("|").pop()+"."+ext;
     await put(dir+"/"+a.file,await b64blob(b),"Note vocale "+p.addr);a.up=1;store()}
   for(const k in p.ink){if(p.inkUp[k]&&p.inkUp[k]===p.inkV[k])continue;const d=await idbDo("get",p.ink[k]);if(!d)continue;
-    await put(dir+"/manuscrit/"+slug(itemName(p,k))+".png",d.split(",")[1],"Note manuscrite "+p.addr);p.inkUp[k]=p.inkV[k]||1;store()}
+    await put(dir+"/manuscrit/"+slug(itemName(p,k))+".png",(await composeInk(d,k,p)).split(",")[1],"Note manuscrite "+p.addr);p.inkUp[k]=p.inkV[k]||1;store()}
   const u=p.u;
   await put(dir+"/resume.txt",b64txt(summary(p)+"\n\nStatut : "+(p.fini?"TERMINÉE":"en cours")+" · "+stamp+" · "+(DEVN[p.dev]||"")),"Résumé "+p.addr);
   await put(dir+"/fiche.json",b64txt(JSON.stringify({...p,s:undefined},null,1)),(p.fini?"FS terminé : ":"FS en cours : ")+p.addr);
