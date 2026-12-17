@@ -151,7 +151,10 @@ h2{font-size:24px;font-weight:800;line-height:1.1;margin:10px 0 4px;text-wrap:ba
 .card{padding:9px 10px 10px 13px!important}.card .ch{margin-bottom:6px}
 .opt.sm{min-height:36px;padding:5px 8px;font-size:13px;gap:7px}.opt.sm .box{width:18px;height:18px}.opt.sm .box svg{width:12px;height:12px}
 .opt.naopt{min-height:36px;font-size:13px;padding:5px 8px}
-.opts .brk{grid-column:1/-1;height:0}
+.opts.fq{grid-auto-rows:minmax(38px,auto);grid-auto-flow:row dense}
+.opt.big{grid-row:span 2;font-size:16px;font-weight:800}
+.opts.fq .opt.naopt{grid-column:auto}
+.opt>span:last-child{min-width:0;overflow-wrap:break-word;hyphens:manual;text-align:left}
 .card .ch .mic{width:32px;height:32px;border-radius:50%;padding:0;justify-content:center;flex:none}.card .ch .mic span{display:none}.card .ch .mic.rec{width:auto;border-radius:21px;padding:0 12px}.card .ch .mic.rec span{display:inline;font-size:12px}
 .opt.naopt{border:2px dashed var(--mu);background:var(--bg);color:var(--mu);font-weight:700}.opt.naopt.on{border:2px solid var(--green);color:var(--ink);background:var(--greenbg)}.opt.naopt.on .box{background:var(--green);border-color:var(--green)}.opt.naopt.on .box svg{stroke-dashoffset:0}
 .cnt{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:8px!important}.cn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sf);padding:4px 4px 4px 12px}.cn span:first-child{font-weight:600}
@@ -295,10 +298,15 @@ html[data-dev=cell] .secnav button{min-height:44px;font-size:13px}html[data-dev=
 .ink{display:block;width:100%;background:#fff;border:1.5px solid var(--ln);touch-action:pan-y pinch-zoom;cursor:crosshair}
 .strip{height:172px}
 .inkpal{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 110px);background:var(--bg);padding:8px;border:1.5px solid var(--ln);border-radius:40px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.inkpal{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.inkpal .grip{width:30px;height:56px;border:0;background:transparent;color:var(--mu);font-size:20px;font-weight:800;letter-spacing:-3px;touch-action:none;cursor:grab;padding:0}
+.inkpal .tl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .inkpal .ic.tb{width:62px;height:62px}.inkpal .ic.tb svg{width:28px;height:28px}
-.sgr .cg.ft{position:absolute;display:grid;grid-template-columns:repeat(3,auto);gap:6px;pointer-events:auto}
-.sgr .cg.ft button{min-width:62px;height:34px;font-size:13px;border-radius:17px}
-.sgr .cg.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.sgr .cg.lv button{min-width:0;height:24px;padding:0;font-size:11px}
+.sgr .cg.ft{position:absolute;display:grid;grid-template-columns:repeat(3,auto);gap:5px;align-content:center;pointer-events:auto}
+.sgr .cg.ft button{min-width:60px;height:30px;font-size:13px;border-radius:15px}
+.sgr .cg.irr{transform:translate(-50%,-50%);z-index:2}.sgr .cg.irr button{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);height:28px;padding:0 10px}
+.sgr .cg.lv{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:4px}.sgr .cg.lv button{min-width:0;height:auto;padding:0;font-size:13px;border-radius:10px}
+.sgr .cg.lvh button{width:32px;height:28px;min-width:0;padding:0;font-size:13px}
 .sgr .ri svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sgr .ri{position:absolute;display:flex;gap:4px;pointer-events:auto}
 .sgr .ri button,.sgr .ri .mic{width:30px;height:30px;min-height:30px;border-radius:50%;padding:0;display:grid;place-items:center;border:1.5px solid #c8c8d0;background:#fff;color:#55555b}
@@ -360,7 +368,7 @@ const F=[
  {id:"fenestration",t:"Fenestration",o:["PVC","Aluminium","Bois","Autre"]},
  {id:"typefen",t:"Type de fenestration",o:["Coulissante","Guillotine","Manivelle","Oscillo-battant","Porte-fenêtre","Autre"]},
  {id:"energie",t:"Énergie pour le chauffage",o:["Électricité","Biénergie","Gaz naturel","Mazout","Propane","Bois","Énergie solaire","Autre"]},
- {id:"mode",t:"Mode de chauffage",o:["Plinthes électriques","Air soufflé (pulsé)","Eau chaude","Radiant","Plinthes à convection","Autre"]},
+ {id:"mode",t:"Mode de chauffage",o:["Plinthes électriques","Thermopompe murale","Thermopompe centrale","Air soufflé (pulsé)","Eau chaude","Radiant","Plinthes à convection","Autre"]},
  {id:"foyer",t:"Foyer – Poêle",o:["Aucun","Poêle au bois","Foyer au bois","Poêle aux granules","Foyer aux granules","Foyer gaz","Poêle gaz","Autre"]},
  {id:"armoire",t:"Armoires de cuisine",o:["Bois","Mélamine","Polyester","Stratifié","Thermoplastique","Autre"]},
  {id:"piscine",t:"Piscine",o:["Aucune","Hors terre","Creusée","Chauffée","Intérieur","SPA","Autre"]},
@@ -499,19 +507,16 @@ function fiche(){
   <div class="fnotes"><h3 style="margin:0 0 4px;font-size:17px">Notes générales de la visite</h3>${allNotes(P).includes("g:fiche")?audList("g:fiche")+inkThumb("g:fiche")+(P.kt&&P.kt["g:fiche"]?`<div class="ktxt">${esc(P.kt["g:fiche"])}</div>`:""):'<p class="sample">Utilise les boutons ronds en bas à droite pour dicter ou écrire une note générale.</p>'}</div>${fab("g:fiche")}
   <div class="acts" style="margin-top:22px"><button data-a="arch">${P.arch?"Désarchiver":"Archiver cette fiche"}</button></div>`;
 }
-const TOPN={egouts:2,eau:2,fondation:2,revetement:3,toiture:2,fenestration:2,typefen:3,energie:2,mode:2,foyer:3,armoire:3,piscine:3,laveuse:3,soussol:4,equip:4,allee:3,garage:3,topo:2,terrain:3,site:2,eauacces:2,vue:2};
+const PREF={egouts:["Municipalité","Fosse septique"],eau:["Municipalité"],fondation:["Béton coulé","Pierre","Dalle de béton au sol"],revetement:["Brique","Vinyle"],toiture:["Membrane élastomère","Bardeaux d’asphalte"],fenestration:["PVC","Aluminium"],energie:["Électricité","Biénergie"],mode:["Plinthes électriques"],armoire:["Bois","Mélamine"]};
 let freqCache=null;
-function freqOrder(f){if(!freqCache){freqCache={};D.props.forEach(p=>Object.entries(p.sel||{}).forEach(([k,v])=>(v||[]).forEach(o=>{freqCache[k+"|"+o]=(freqCache[k+"|"+o]||0)+1})))}
-  const base=f.o.filter(o=>o!=="Autre"),nb=TOPN[f.id]||3,sc=o=>(freqCache[f.id+"|"+o]||0);
-  const top=base.map((o,i)=>[o,i]).sort((a,b)=>sc(b[0])-sc(a[0])||a[1]-b[1]).slice(0,nb).map(x=>x[0]);
-  return[...top,...base.filter(o=>!top.includes(o)),...(f.o.includes("Autre")?["Autre"]:[])]}
+function freqOrder(f){const top=(PREF[f.id]||[]).filter(o=>f.o.includes(o));return[...top,...f.o.filter(o=>!top.includes(o))]}
 function card(f){
   const s=st(P,f),sel=P.sel[f.id]||[],pre=s==="blue";
   const pill={red:'<span class="pill c-r">Obligatoire</span>',blue:'<span class="pill c-b">À valider</span>',green:'<span class="pill c-g">Validé ✓</span>',na:'<span class="pill c-g">Ne s’applique pas ✓</span>',opt:'<span class="pill c-m">Facultatif</span>'}[s];
   let body="";const naBtn=`<button class="opt naopt ${P.na[f.id]?"on pop":""}" data-a="na" aria-pressed="${!!P.na[f.id]}"><span class="box">${CK}</span><span>Ne s’applique pas</span></button>`;
   if(f.c)body=`<div class="cnt">${f.c.map(c=>{const k=f.id+"|"+c;return`<div class="cn"><span>${esc(c)}</span><span class="step"><button data-cn="${esc(k)}" data-d="-1" aria-label="Moins ${esc(c)}">−</button><output>${P.cnt[k]||0}</output><button data-cn="${esc(k)}" data-d="1" aria-label="Plus ${esc(c)}">+</button></span></div>`}).join("")}</div>`;
   else if(f.n)body=`<div class="fld"><textarea data-nt rows="4" placeholder="Rénovations, années, particularités… (écris au crayon, l’iPad convertit)">${esc(P.notes||"")}</textarea></div>`;
-  else{const ord=freqOrder(f),nb=TOPN[f.id]||3;body=`<div class="opts">${ord.map((o,ix)=>{const on=sel.includes(o);return`${ix===nb?'<span class="brk"></span>':""}<button class="opt ${ix>=nb?"sm":""} ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}${naBtn}</div>${sel.includes("Autre")?`<div class="fld"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}"></div>`:""}`}
+  else{const ord=freqOrder(f),nb=(PREF[f.id]||[]).length;body=`<div class="opts ${nb?"fq":""}">${ord.map((o,ix)=>{const on=sel.includes(o);return`<button class="opt ${nb?(ix<nb?"big":"sm"):""} ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}${naBtn}</div>${sel.includes("Autre")?`<div class="fld"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}"></div>`:""}`}
   return`<div class="card s-${s} ${f.n||(f.o&&f.o.length>9)?"wide":""}" id="c-${f.id}" data-f="${f.id}"><div class="ch"><h3>${esc(f.t)}</h3>${pill}${micBtn("q:"+f.id)}<button class="mic" data-pad="q:${f.id}" aria-label="Écrire une note">${PEN}<span>Écrire</span></button></div>${pre?`<p class="src">Info trouvée : ${esc(P.pre[f.id])}</p>`:""}${body}${f.o?"":`<div class="opts" style="margin-top:8px">${naBtn}</div>`}${pre?'<div class="acts"><button class="cf" data-a="ok">✓ Le proprio confirme</button></div>':""}${audList("q:"+f.id)}${inkThumb("q:"+f.id)}${P.kt&&P.kt["q:"+f.id]?`<div class="ktxt">${esc(P.kt["q:"+f.id])}</div>`:""}</div>`;
 }
 function questions(){freqCache=null;
@@ -571,9 +576,9 @@ function sgrid(r,i){const T=pc(GT);
   return`<div class="sgr">${[GC[1],GC[2],GC[3]].map(f=>`<div class="vl" style="left:${pc(f)};height:${T}"></div>`).join("")}${[GD[1],GD[2],GD[3],GD[4]].map(f=>`<div class="vl d" style="left:${pc(f)};height:${T}"></div>`).join("")}<div class="hl" style="top:${T}"></div><div class="vl" style="left:35%;top:${T};bottom:0"></div>
   <span class="lb" style="left:0;top:0">Niveau</span><span class="lb" style="left:${pc(GC[1])};top:0">Pièce</span><span class="lb" style="left:${pc(GD[0])};top:0">pi</span><span class="lb" style="left:${pc(GD[1])};top:0">po</span><span class="xx" style="left:${pc((GD[2]+GD[3])/2)};top:${pc(GT/2)}">×</span><span class="lb" style="left:${pc(GD[3])};top:0">pi</span><span class="lb" style="left:${pc(GD[4])};top:0">po</span><span class="lb" style="left:${pc(GC[3])};top:0">Plancher</span>
   <span class="lb" style="left:0;top:${T}">Descriptif :</span><span class="lb" style="left:35%;top:${T}">Note :</span>
-  <div class="cg lv" style="left:4px;bottom:calc(${pc(1-GT)} + 4px);width:calc(${pc(GC[1])} - 8px)">${LVL.map(n=>`<button data-lvlc="${esc(n)}" data-ri="${i}" aria-pressed="${!r.lvlHand&&r.lvl===n}">${LVLL[n].replace("1 · RDC","1")}</button>`).join("")}<button data-lvlc="__hand" data-ri="${i}" aria-pressed="${!!r.lvlHand}" aria-label="Écrire le niveau à la main">✎</button></div>
-  <div class="cg" style="right:calc(${pc(1-GD[5])} + 4px);bottom:calc(${pc(1-GT)} + 4px)"><button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrég.</button></div>
-  <div class="cg ft" style="right:6px;top:calc(${T} + 5px)">${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} FT</button>`).join("")}${[1,2].map(n=>`<button data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} GR</button>`).join("")}</div>
+  ${r.lvlHand?`<div class="cg lvh" style="left:calc(${pc(GC[1])} - 36px);bottom:calc(${pc(1-GT)} + 4px)"><button data-lvlc="__hand" data-ri="${i}" aria-pressed="true" aria-label="Revenir aux choix de niveau">✎</button></div>`:`<div class="cg lv" style="left:4px;top:18px;bottom:calc(${pc(1-GT)} + 4px);width:calc(${pc(GC[1])} - 8px)">${LVL.map(n=>`<button data-lvlc="${esc(n)}" data-ri="${i}" aria-pressed="${r.lvl===n}">${LVLL[n].replace("1 · RDC","1")}</button>`).join("")}<button data-lvlc="__hand" data-ri="${i}" aria-pressed="false" aria-label="Écrire le niveau à la main">✎</button></div>`}
+  <div class="cg irr" style="left:${pc(GC[3])};top:${T}"><button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrég.</button></div>
+  <div class="cg ft" style="right:6px;top:${T};bottom:0">${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} FT</button>`).join("")}${[1,2].map(n=>`<button data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} GR</button>`).join("")}</div>
   <div class="ri" style="right:6px;top:4px">${micBtn("r:"+r.id)}<button data-iclr="r:${r.id}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>
   ${r.ft||r.gr?`<span class="nt" style="left:calc(35% + 8px);bottom:6px">${esc([r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":""].filter(Boolean).join(", "))}</span>`:""}</div>`}
 const ck=r=>(r.unit||"")+"|"+(r.lvl||"");
@@ -595,10 +600,19 @@ function unitSheet(target){unitTarget=target;const sh=$("#sheet");sh._k=null;dim
 function applyUnit(name){name=name==="N/A (maison)"?"":name;const sh=$("#sheet");sh.classList.remove("show");
   if(unitTarget==="new"){const last=P.rooms[P.rooms.length-1];newRoom();const r=P.rooms[P.rooms.length-1];r.unit=name;r.lvl=last?last.lvl:"RDC";if(D.mode==="ink")r.name="Ligne "+P.rooms.length;save();mesures();askCeil(r)}
   else{const i=+unitTarget,old=P.rooms[i].unit||"";P.rooms.forEach((r,j)=>{if(j>=i&&(r.unit||"")===old)r.unit=name});save();mesures();askCeil(P.rooms[i])}}
+const palStyle=()=>{const q=D.palPos;if(!q)return"";const x=Math.max(0,Math.min(q.x,innerWidth-120)),y=Math.max(0,Math.min(q.y,innerHeight-80));return`left:${x}px;top:${y}px;bottom:auto`};
+(function(){let drag=null,lastTap=0;
+  document.addEventListener("pointerdown",e=>{const g=e.target.closest(".inkpal .grip");if(!g)return;e.preventDefault();const pal=g.parentElement,r=pal.getBoundingClientRect();
+    const now=Date.now();if(now-lastTap<350){D.palPos=null;store();pal.style.left="";pal.style.top="";pal.style.bottom="";lastTap=0;return}lastTap=now;
+    drag={pal,dx:e.clientX-r.left,dy:e.clientY-r.top};g.setPointerCapture&&g.setPointerCapture(e.pointerId)});
+  document.addEventListener("pointermove",e=>{if(!drag)return;const x=Math.max(0,Math.min(e.clientX-drag.dx,innerWidth-drag.pal.offsetWidth)),y=Math.max(0,Math.min(e.clientY-drag.dy,innerHeight-drag.pal.offsetHeight));
+    drag.pal.style.left=x+"px";drag.pal.style.top=y+"px";drag.pal.style.bottom="auto";drag.x=x;drag.y=y});
+  const end=()=>{if(!drag)return;if(drag.x!==undefined){D.palPos={x:drag.x,y:drag.y};store()}drag=null};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
 function inkLines(){
   app.innerHTML=modeBar()+`<p class="sample" style="margin:0 0 4px">Touche le niveau, écris pièce, pi · po × pi · po et plancher. Descriptif et note en bas (FT fenêtre, GR garde-robe). Outils en bas à gauche. <button class="btn" data-mode="lines" style="min-height:34px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
   ${P.rooms.map((r,i)=>`${udiv(r,i)}<div class="ir">${rowHead(r,i)}<div class="iw"><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${sgrid(r,i)}</div>${audList("r:"+r.id)}</div>`).join("")}
-  <div class="addrow"><button class="btn k" data-addline>+ Ligne</button><button class="btn" data-addunit>+ Nouveau logement</button></div><div style="height:90px"></div><div class="inkpal"><span class="tl">${toolPart()}</span></div>${fab("s:m")}`;
+  <div class="addrow"><button class="btn k" data-addline>+ Ligne</button><button class="btn" data-addunit>+ Nouveau logement</button></div><div style="height:90px"></div><div class="inkpal" style="${palStyle()}"><button class="grip" aria-label="Glisser les outils (toucher 2 fois : remettre en bas)">⋮⋮</button><span class="tl">${toolPart()}</span></div>${fab("s:m")}`;
   app.querySelectorAll("canvas[data-strip]").forEach(c=>initInk(c,c.dataset.strip));
 }
 const ROOMS_L=["Salon","Salle à manger","Cuisine","Cuisine / salle à manger","Hall d’entrée","Vestibule","Salle familiale","Chambre principale","Chambre 2","Chambre 3","Chambre 4","Chambre 5","Salle de bain","Salle d’eau","Bureau","Salle de lavage","Walk-in","Rangement","Atelier","Salle de jeux","Mezzanine","Verrière","Garage"];
@@ -735,6 +749,7 @@ function initInk(c,k,src){
   const o=ov.getContext("2d");o.scale(dpr,dpr);o.lineCap=o.lineJoin="round";
   let pts=null,dirty=false,hold=null,straight=false;const hist=[];
   c._clear=()=>{x.clearRect(0,0,w,h);dirty=true;hist.length=0;if(c.dataset.strip)persist(k,c.toDataURL("image/png"))};
+  c._clearRegion=(a,b2,c2,d2)=>{try{hist.push(x.getImageData(0,0,c.width,c.height))}catch(e){}x.clearRect(a*w,b2*h,(c2-a)*w,(d2-b2)*h);return persist(k,c.toDataURL("image/png"))};
   c._undo=()=>{if(!hist.length){toast("Rien à annuler");return}x.putImageData(hist.pop(),0,0);if(c.dataset.strip)persist(k,c.toDataURL("image/png"))};
   const load=d=>{if(!d)return;const im=new Image();im.onload=()=>x.drawImage(im,0,0,w,h);im.src=d};
   if(src!==undefined)load(src);else if(P.ink[k])idbDo("get",P.ink[k]).then(async d=>{if(!d&&P.inkUp&&P.inkUp[k]){const b=await ghBlob(inkPath(P,k));if(b){d=await blobURL(b);idbDo("put",d,P.ink[k])}}load(d)});
@@ -787,7 +802,9 @@ app.addEventListener("click",e=>{
   const b=e.target.closest("button,input[type=checkbox],img[data-pad]");if(!b)return;
   if(b.dataset.pad){openPad(b.dataset.pad);return}
   if(b.dataset.iclr){const k=b.dataset.iclr;ask("Effacer cette ligne écrite à la main ?").then(ok=>{if(!ok)return;const c=app.querySelector(`canvas[data-strip="${CSS.escape(k)}"]`);if(c)c._clear();if(P.ink[k])idbDo("delete",P.ink[k]);delete P.ink[k];delete P.inkV[k];save()});return}
-  if(b.dataset.lvlc){const r=P.rooms[+b.dataset.ri];if(b.dataset.lvlc==="__hand"){r.lvlHand=r.lvlHand?0:1;if(r.lvlHand)r.lvl=""}else{r.lvl=b.dataset.lvlc;r.lvlHand=0}save();rePersistStrip(r);mesures();askCeil(r);return}
+  if(b.dataset.lvlc){const r=P.rooms[+b.dataset.ri];if(b.dataset.lvlc==="__hand"){r.lvlHand=r.lvlHand?0:1;if(r.lvlHand){r.lvl="";r.lvlInk=1}save();mesures();return}
+    const wasHand=!!(r.lvlHand||r.lvlInk);r.lvlInk=0;r.lvl=b.dataset.lvlc;r.lvlHand=0;save();const cv=document.querySelector(`canvas[data-strip="r:${r.id}"]`);
+    const fin=()=>{rePersistStrip(r);mesures();askCeil(r)};if(wasHand&&cv&&cv._clearRegion)cv._clearRegion(0,0,GC[1],GT).then(fin);else fin();return}
   if(b.dataset.unitr!==undefined){unitSheet(b.dataset.unitr);return}
   if(b.hasAttribute("data-addunit")){unitSheet("new");return}
   if(b.dataset.ceilr!==undefined){const r=P.rooms[+b.dataset.ceilr];if(!r.lvl){toast("Choisis d’abord le niveau");return}ceilSheet(ck(r),(r.unit?r.unit+" · ":"")+"niveau "+(LVLL[r.lvl]||r.lvl));return}
@@ -854,7 +871,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.rq){const id=b.dataset.rq,i=D.req.indexOf(id);b.checked?(i<0&&D.req.push(id)):(i>=0&&D.req.splice(i,1));save();return}
 });
 app.addEventListener("input",e=>{
-  if(e.target.matches("[data-nt]")){P.notes=e.target.value;save();const s=st(P,F.find(f=>f.n)),c=$("#c-notes");if(c){c.className="card s-"+s}}
+  if(e.target.matches("[data-nt]")){P.notes=e.target.value;save();const s=st(P,F.find(f=>f.n)),c=$("#c-notes");if(c){c.className="card s-"+s+" wide"}}
   if(e.target.matches("[data-tx]")){P.txt[e.target.closest(".card").dataset.f]=e.target.value;save()}
   if(e.target.matches("[data-rn]")){const r=P.rooms[room];r.name=e.target.value;save();const c=app.querySelector(".rm.cur b");if(c)c.textContent=r.name||"Sans nom"}
   if(e.target.matches("[data-desc]")){P.rooms[room].desc=e.target.value;save()}
@@ -899,7 +916,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="2.2";
+const APPV="2.3";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
