@@ -62,6 +62,50 @@ html[data-dev=cell] .lhead .btn{font-size:13px;padding:0 10px;min-height:38px;wh
 html[data-dev=cell] .lhead h2{font-size:26px;margin:0}
 html[data-dev=cell] .stack{width:64px;height:64px}html[data-dev=cell] .stack i{width:48px;height:48px}
 html[data-dev=cell] .fab .mic{width:50px;height:50px}
+
+/* v2.6 questions compactes */
+html[data-dev=ordi] #cards,html[data-dev=ipad] #cards{column-gap:12px;row-gap:10px}
+.pairw{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.pairw.pw-allee{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+html[data-dev=cell] .pairw{grid-template-columns:1fr}
+.pairw .card.wide{grid-column:auto}
+.pairw .opts{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.card .opts{gap:5px}.opt{min-height:40px;padding:6px 10px;gap:8px}
+.opts.fq{grid-auto-rows:minmax(30px,auto)}
+.opt.big{font-size:17px}.opt.sm{min-height:30px;padding:3px 8px;font-size:12.5px;gap:6px}.opt.sm .box{width:16px;height:16px}
+.card .ch{margin-bottom:5px}.card .ch h3{font-size:16px}
+.fld.autre{display:flex;gap:6px;align-items:center}.fld.autre input{flex:1;min-width:0}
+.fld.autre .mic{width:40px;height:40px;border-radius:50%;padding:0;justify-content:center;flex:none}.fld.autre .mic span{display:none}.fld.autre .mic.rec{width:auto;border-radius:20px;padding:0 12px}.fld.autre .mic.rec span{display:inline}
+.pad canvas.ovl{height:auto;background:none}
+
+/* v2.6 mesures */
+.sgr .cg.ft{grid-template-columns:repeat(3,auto);gap:4px 5px}
+.sgr .cg.ft button{min-width:88px;height:30px;font-size:12.5px;border-radius:15px;padding:0 8px}
+.sgr .cg.ft button.gr{height:38px;line-height:1.05;font-size:11.5px;border-radius:12px}
+html[data-dev=cell] .sgr .cg.ft button{min-width:62px;font-size:10.5px}
+.sgr .cg.lv button[data-lvlc="DSS"]{font-size:11px;letter-spacing:-.3px}
+.sgr .cg.lv{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rh button[data-unitr]{background:#c62828!important;color:#fff!important;border-color:#c62828!important;font-weight:800}
+.udiv{border-top-width:10px!important}
+.addrow .btn{min-height:62px;font-size:18px}
+.sheet.ceil{max-height:none;flex-wrap:nowrap!important;overflow:hidden}.sheet.ceil .hint{display:none}.sheet.ceil .ckp{min-height:0}
+.addrow.magsp{margin-top:84px}
+.sheet.ceil .cbx{display:grid!important;grid-template-columns:1fr 1fr;width:100%;max-width:640px}
+.sheet.ceil .cbx .bx{min-width:0;min-height:76px}.sheet.ceil .cbx .bx b{font-size:46px}
+.inkwrap{position:relative}
+.linkc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4;background:transparent!important;border:0!important}
+.inkwrap.linking .linkc{pointer-events:auto}
+.inkwrap .linkc+.ovl{z-index:5}
+.inkwrap.linking{outline:3px dashed #1d63d8;outline-offset:2px}
+
+/* v2.6 flottants */
+.flt .fhide{width:38px!important;height:38px!important;font-size:22px!important}
+.fab .grip{width:44px!important;height:38px!important;font-size:20px!important}
+.inkpal .fctl{flex-direction:row;gap:4px}.inkpal .fctl .grip{height:46px!important;width:34px!important;font-size:22px!important}
+.fab .fctl{padding:3px 6px;gap:6px}
+.inkpal.magd .grip{color:#1d63d8}
+.inkpal .ic.lk[aria-pressed="true"]{background:#1d63d8;color:#fff}
+html[data-dev=cell] .flt .fhide{width:32px!important;height:32px!important}
 </style>
 <style>
 /* VOICE: outil de chantier, rapide, sans décor. IDEA: la planchette à pince du photographe, une fiche par maison.
@@ -421,8 +465,8 @@ const F=[
  {id:"laveuse",t:"Laveuse-sécheuse",o:["Sous-sol","Salle de bain","Salle d’eau","Cuisine","Rez-de-chaussée","Autre"]},
  {id:"soussol",t:"Sous-sol",o:["6 pieds et plus","Totalement aménagé","Partiellement aménagé","Non aménagé","Bas (moins de 6 pieds)","Entrée extérieure","Vide sanitaire","Aucun","Autre"]},
  {id:"equip",t:"Équipement / Services",o:["Thermopompe murale","Thermopompe centrale","Échangeur d’air","Climatiseur mural","Climatiseur central","Adoucisseur d’eau","Aspirateur central","Système d’alarme","Borne de recharge","Remise","Ouvre-porte électrique","Détecteur d’incendie relié","Autre"]},
- {id:"stat",t:"Stationnement (places)",c:["Allée","Garage","Abri d’auto","Vignette"]},
  {id:"allee",t:"Allée",o:["Asphalte","Gravier","Béton","Pavé uni","Double largeur ou plus","Avec prise extérieure","Non pavée","Aucune","Autre"]},
+ {id:"stat",t:"Stationnement (places)",c:["Allée","Garage","Abri d’auto","Vignette"]},
  {id:"garage",t:"Garage",o:["Aucun","Attaché (collé)","Détaché","Intégré","Simple largeur","Double largeur ou plus","Chauffé","Tandem","Autre"]},
  {id:"topo",t:"Topographie",o:["Plat","En pente","Accidenté","Escarpé","Ravin","Autre"]},
  {id:"terrain",t:"Terrain",o:["Paysager","Boisé","Clôturé","Bordé par des haies","Autre"]},
@@ -431,7 +475,7 @@ const F=[
  {id:"vue",t:"Vue",o:["Panoramique","Sur la ville","Sur l’eau","Sur la montagne","Autre"]},
  {id:"notes",t:"Notes du propriétaire",n:1}
 ];
-const OPTIONAL=["foyer","piscine","garage","site","eauacces","vue","notes"];
+const OPTIONAL=["foyer","piscine","site","eauacces","vue","notes"];
 const ROOMS=["Salon","Salle à manger","Cuisine","Hall d’entrée","Salle familiale","Chambre principale","Chambre","Salle de bain","Salle d’eau","Bureau","Salle de lavage","Walk-in","Rangement","Atelier","Verrière"];
 const LVL=["RDC","2e","3e","4e","SS","DSS"];
 const LVLL={RDC:"1 · RDC","2e":"2","3e":"3","4e":"4",SS:"SS",DSS:"DSS"};
@@ -553,24 +597,27 @@ function fiche(){
   <div class="fnotes"><h3 style="margin:0 0 4px;font-size:17px">Notes générales de la visite</h3>${allNotes(P).includes("g:fiche")?audList("g:fiche")+inkThumb("g:fiche")+(P.kt&&P.kt["g:fiche"]?`<div class="ktxt">${esc(P.kt["g:fiche"])}</div>`:""):'<p class="sample">Utilise les boutons ronds en bas à droite pour dicter ou écrire une note générale.</p>'}</div>${fab("g:fiche")}
   <div class="acts" style="margin-top:22px"><button data-a="arch">${P.arch?"Désarchiver":"Archiver cette fiche"}</button></div>`;
 }
-const PREF={egouts:["Municipalité","Fosse septique"],eau:["Municipalité"],fondation:["Béton coulé","Pierre","Dalle de béton au sol"],revetement:["Brique","Vinyle"],toiture:["Membrane élastomère","Bardeaux d’asphalte"],fenestration:["PVC","Aluminium"],energie:["Électricité","Biénergie"],mode:["Plinthes électriques"],armoire:["Bois","Mélamine"]};
+const PREF={egouts:["Municipalité","Fosse septique"],allee:["Asphalte","Gravier"],eau:["Municipalité"],fondation:["Béton coulé","Pierre","Dalle de béton au sol"],revetement:["Brique","Vinyle"],toiture:["Membrane élastomère","Bardeaux d’asphalte"],fenestration:["PVC","Aluminium"],energie:["Électricité","Biénergie"],mode:["Plinthes électriques"],armoire:["Bois","Mélamine"]};
 let freqCache=null;
 function freqOrder(f){const top=(PREF[f.id]||[]).filter(o=>f.o.includes(o));return[...top,...f.o.filter(o=>!top.includes(o))]}
+const PAIRS=[["egouts","eau"],["fenestration","typefen"],["energie","mode"],["allee","stat"]];
+function pairCards(list){const ids=list.map(f=>f.id),out=[],done=new Set();
+  list.forEach(f=>{if(done.has(f.id))return;const pr=PAIRS.find(q=>q[0]===f.id);if(pr&&ids.includes(pr[1])){done.add(pr[1]);out.push(`<div class="pairw pw-${f.id}">${card(f)}${card(F.find(x=>x.id===pr[1]))}</div>`)}else out.push(card(f))});return out.join("")}
 function card(f){
   const s=st(P,f),sel=P.sel[f.id]||[],pre=s==="blue";
   const pill={red:'<span class="pill c-r">Obligatoire</span>',blue:'<span class="pill c-b">À valider</span>',green:'<span class="pill c-g">Validé ✓</span>',na:'<span class="pill c-g">Ne s’applique pas ✓</span>',opt:'<span class="pill c-m">Facultatif</span>'}[s];
   let body="";const naBtn=`<button class="opt naopt ${P.na[f.id]?"on pop":""}" data-a="na" aria-pressed="${!!P.na[f.id]}"><span class="box">${CK}</span><span>Ne s’applique pas</span></button>`;
   if(f.c)body=`<div class="cnt">${f.c.map(c=>{const k=f.id+"|"+c;return`<div class="cn"><span>${esc(c)}</span><span class="step"><button data-cn="${esc(k)}" data-d="-1" aria-label="Moins ${esc(c)}">−</button><output>${P.cnt[k]||0}</output><button data-cn="${esc(k)}" data-d="1" aria-label="Plus ${esc(c)}">+</button></span></div>`}).join("")}</div>`;
   else if(f.n)body=`<div class="fld"><textarea data-nt rows="4" placeholder="Rénovations, années, particularités… (écris au crayon, l’iPad convertit)">${esc(P.notes||"")}</textarea></div>`;
-  else{const ord=freqOrder(f),nb=(PREF[f.id]||[]).length;body=`<div class="opts ${nb?"fq":""}">${ord.map((o,ix)=>{const on=sel.includes(o);return`<button class="opt ${nb?(ix<nb?"big":"sm"):""} ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}${naBtn}</div>${sel.includes("Autre")?`<div class="fld"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}"></div>`:""}`}
-  return`<div class="card s-${s} ${f.n||(f.o&&f.o.length>9)?"wide":""}" id="c-${f.id}" data-f="${f.id}"><div class="ch"><h3>${esc(f.t)}</h3>${pill}${micBtn("q:"+f.id)}<button class="mic" data-pad="q:${f.id}" aria-label="Écrire une note">${PEN}<span>Écrire</span></button></div>${pre?`<p class="src">Info trouvée : ${esc(P.pre[f.id])}</p>`:""}${body}${f.o?"":`<div class="opts" style="margin-top:8px">${naBtn}</div>`}${pre?'<div class="acts"><button class="cf" data-a="ok">✓ Le proprio confirme</button></div>':""}${audList("q:"+f.id)}${inkThumb("q:"+f.id)}${P.kt&&P.kt["q:"+f.id]?`<div class="ktxt">${esc(P.kt["q:"+f.id])}</div>`:""}</div>`;
+  else{const ord=freqOrder(f),nb=(PREF[f.id]||[]).length;body=`<div class="opts ${nb?"fq":""}">${ord.map((o,ix)=>{const on=sel.includes(o);return`<button class="opt ${nb?(ix<nb?"big":"sm"):""} ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}${naBtn}</div>${sel.includes("Autre")?`<div class="fld autre"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}">${micBtn("q:"+f.id)}<button class="mic" data-pad="q:${f.id}" aria-label="Écrire à la main">${PEN}<span>Écrire</span></button></div>`:""}`}
+  return`<div class="card s-${s} ${f.n||(f.o&&f.o.length>9)?"wide":""}" id="c-${f.id}" data-f="${f.id}"><div class="ch"><h3>${esc(f.t)}</h3>${pill}</div>${pre?`<p class="src">Info trouvée : ${esc(P.pre[f.id])}</p>`:""}${body}${f.o?"":`<div class="opts" style="margin-top:8px">${naBtn}</div>`}${pre?'<div class="acts"><button class="cf" data-a="ok">✓ Le proprio confirme</button></div>':""}${audList("q:"+f.id)}${inkThumb("q:"+f.id)}${P.kt&&P.kt["q:"+f.id]?`<div class="ktxt">${esc(P.kt["q:"+f.id])}</div>`:""}</div>`;
 }
 function questions(){freqCache=null;
   head(P.addr,"Questions au propriétaire");
   const t=tally(P);
   const list=F.filter(f=>{const s=st(P,f);return filt==="all"||(filt==="blue"&&s==="blue")||(filt==="red"&&s==="red")||(filt==="done"&&(s==="green"||s==="na"))});
   app.innerHTML=`<div class="tabs" role="group">${[["all","Tout ("+F.length+")"],["blue","À valider ("+t.blue+")"],["red","À remplir ("+t.red+")"],["done","Faites ("+(t.green+t.na)+")"]].map(([k,l])=>`<button data-t="${k}" aria-pressed="${filt===k}">${l}</button>`).join("")}</div>
-  ${DEV()==="cell"&&list.length?(qi=Math.min(qi,list.length-1),`<div id="cards">${card(list[qi])}</div><div class="qnav"><button class="btn" data-qn="-1" ${qi?"":"disabled"}>‹ Préc.</button><span>${qi+1} / ${list.length}</span>${qi<list.length-1?`<button class="btn k" data-qn="1">Suivante ›</button>`:`<button class="btn k" data-v="m">Mesures ›</button>`}</div>`):`<div id="cards">${list.map(card).join("")||'<p class="sample">Rien dans cette liste. Beau travail.</p>'}</div>
+  ${DEV()==="cell"&&list.length?(qi=Math.min(qi,list.length-1),`<div id="cards">${card(list[qi])}</div><div class="qnav"><button class="btn" data-qn="-1" ${qi?"":"disabled"}>‹ Préc.</button><span>${qi+1} / ${list.length}</span>${qi<list.length-1?`<button class="btn k" data-qn="1">Suivante ›</button>`:`<button class="btn k" data-v="m">Mesures ›</button>`}</div>`):`<div id="cards">${pairCards(list)||'<p class="sample">Rien dans cette liste. Beau travail.</p>'}</div>
   <button class="btn k" data-v="m" style="margin-top:18px;width:100%">Passer aux mesures ›</button>`}${fab("s:q")}`;
 }
 function rerender(id,popO){
@@ -597,7 +644,7 @@ function notesSheet(k){const sh=$("#sheet");const ks=allNotes(P);const one=x=>`$
   const here=ks.includes(k)?one(k):'<p class="sample">Aucune note ici pour l’instant. Le micro et le crayon juste en dessous enregistrent ici.</p>';
   const others=ks.filter(x=>x!==k);
   sh.innerHTML=`<h3><span>Notes · ${esc(itemName(P,k).replace("Note generale","Notes générales").replace("Verifier","Vérifier"))}</span><button class="btn" data-shx>Fermer</button></h3>${here}${others.length?`<div class="grp">Autres notes de cette fiche</div>${others.map(x=>`<div class="grp" style="margin-top:8px;color:var(--ink)">${esc(itemName(P,x))}</div>${one(x)}`).join("")}`:""}`;
-  sh.classList.remove("ceil");sh.classList.add("show");sh._k=k}
+  sh.classList.remove("ceil");sh.style.height="";sh.classList.add("show");sh._k=k}
 $("#sheet").addEventListener("click",e=>{const b=e.target.closest("button,img[data-pad]");if(!b)return;if(b.hasAttribute("data-shx")||b.classList.contains("grab")){closeSheet();return}
   if(b.dataset.cdk){ceilKey(b.dataset.cdk);return}
   if(b.dataset.cbx){ccur=b.dataset.cbx;cFresh=true;ceilSheet();return}
@@ -624,8 +671,8 @@ function sgrid(r,i){const T=pc(GT);
   <span class="lb" style="left:0;top:${T}">Descriptif :</span><span class="lb" style="left:35%;top:${T}">Note :</span>
   ${r.lvlHand?`<div class="cg lvh" style="left:calc(${pc(GC[1])} - 36px);bottom:calc(${pc(1-GT)} + 4px)"><button data-lvlc="__hand" data-ri="${i}" aria-pressed="true" aria-label="Revenir aux choix de niveau">✎</button></div>`:`<div class="cg lv" style="left:4px;top:18px;bottom:calc(${pc(1-GT)} + 4px);width:calc(${pc(GC[1])} - 8px)">${LVL.map(n=>`<button data-lvlc="${esc(n)}" data-ri="${i}" aria-pressed="${r.lvl===n}">${LVLL[n].replace("1 · RDC","1")}</button>`).join("")}<button data-lvlc="__hand" data-ri="${i}" aria-pressed="false" aria-label="Écrire le niveau à la main">✎</button></div>`}
   <div class="cg irr" style="left:${pc(GC[3])};top:${T}"><button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrég.</button></div>
-  <div class="cg ft" style="right:6px;top:${T};bottom:0">${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} FT</button>`).join("")}${[1,2].map(n=>`<button data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} GR</button>`).join("")}</div>
-  <div class="ri" style="right:6px;top:4px">${micBtn("r:"+r.id)}<button data-iclr="r:${r.id}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>
+  <div class="cg ft" style="right:6px;top:${T};bottom:0">${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} fenêtre${n>1?"s":""}</button>`).join("")}${[1,2].map(n=>`<button class="gr" data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} garde<br>robe${n>1?"s":""}</button>`).join("")}</div>
+  <div class="ri" style="right:6px;top:4px"><button data-iclr="r:${r.id}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>
   ${r.ft||r.gr?`<span class="nt" style="left:calc(35% + 8px);bottom:6px">${esc([r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":""].filter(Boolean).join(", "))}</span>`:""}</div>`}
 const ck=r=>(r.unit||"")+"|"+(r.lvl||"");
 const ceilTxt=v=>typeof v==="string"?v:v?(+v.f||0)+"′"+(v.i&&+v.i?" "+(+v.i)+"″":""):"";
@@ -633,42 +680,57 @@ const unitOf=r=>r.unit||"N/A (maison)";
 function rowHead(r,i){P.ceil=P.ceil||{};if(i>0&&D.mode!=="pad"){const q=P.rooms[i-1];if((q.unit||"")===(r.unit||"")&&q.lvl===r.lvl)return""}const cv=P.ceil[ck(r)];return`<div class="rh"><button data-unitr="${i}">Logement : ${esc(unitOf(r))}</button><span class="sp"></span><button data-ceilr="${i}" class="${r.lvl&&!cv?"miss":""}">Plafond niv. ${esc((LVLL[r.lvl]||r.lvl||"").replace("1 · ",""))} : ${cv?esc(ceilTxt(cv)):"à définir"}</button></div>`}
 const udiv=(r,i)=>P.rooms.some(q=>q.unit)&&(i===0||(P.rooms[i-1].unit||"")!==(r.unit||""))?`<div class="udiv"><span>${esc(unitOf(r))}</span><button data-unitr="${i}">Renommer</button></div>`:"";
 let cv2={f:"",i:""},ccur="f",cKey="",cFresh=false;
-function ceilSheet(key,label){const sh=$("#sheet");sh._k=null;dimRoom=-1;P.ceil=P.ceil||{};if(key!==undefined){cKey=key;cv2=Object.assign({f:"",i:""},P.ceil[key]||{});ccur="f";cFresh=!!cv2.f;sh._lbl=label}
+function ceilSheet(key,label,seed){const sh=$("#sheet");sh._k=null;dimRoom=-1;P.ceil=P.ceil||{};if(key!==undefined){cKey=key;cv2=Object.assign({f:"",i:""},P.ceil[key]||seed||{});ccur="f";cFresh=!!cv2.f;sh._lbl=label;sh._fit=1}
   const bx=(k,v,ph,l)=>`<button class="bx ${ccur===k?"cur":""}" data-cbx="${k}"><b class="${v===""?"e":""}">${v===""?ph:v}${k==="f"?"′":"″"}</b><small>${l}</small></button>`;
-  sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Hauteur du plafond · ${esc(sh._lbl||"")}</span><button class="btn" data-shx>Plus tard</button></h3><div class="cbx">${bx("f",cv2.f,"0","pieds")}${bx("i",cv2.i,"0","pouces")}</div><div class="kp ckp">${["1","2","3","4","5","6","7","8","9"].map(k=>`<button data-cdk="${k}">${k}</button>`).join("")}<button class="f sm" data-cdk="C">Effacer</button><button data-cdk="0">0</button><button class="f sm" data-cdk="⌫">⌫</button><button class="ok" data-cok>OK</button></div><p class="hint">Une fois par niveau de chaque logement. Si une pièce est différente, écris-le dans sa note.</p>`;sh.classList.add("show","ceil")}
+  sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Hauteur du plafond · ${esc(sh._lbl||"")}</span><button class="btn" data-shx>Plus tard</button></h3><div class="cbx">${bx("f",cv2.f,"0","pieds")}${bx("i",cv2.i,"0","pouces")}</div><div class="kp ckp">${["1","2","3","4","5","6","7","8","9"].map(k=>`<button data-cdk="${k}">${k}</button>`).join("")}<button class="f sm" data-cdk="C">Effacer</button><button data-cdk="0">0</button><button class="f sm" data-cdk="⌫">⌫</button><button class="ok" data-cok>OK</button></div><p class="hint">Une fois par niveau de chaque logement. Si une pièce est différente, écris-le dans sa note.</p>`;sh.classList.add("show","ceil");
+  if(sh._fit){sh._fit=0;let top=innerHeight*.45;if(ceilAnchor&&ceilAnchor.isConnected){const hh=(document.querySelector("header")||{offsetHeight:0}).offsetHeight;let r=ceilAnchor.getBoundingClientRect();
+      if(r.top<hh+4||r.bottom>innerHeight*.4){scrollBy(0,r.top-hh-8);r=ceilAnchor.getBoundingClientRect()}top=Math.max(innerHeight*.15,Math.min(r.bottom+6,innerHeight*.5))}
+    sh.style.height=(innerHeight-top)+"px"}}
 function ceilKey(k){if(k==="C"){cv2={f:"",i:""};ccur="f"}else if(k==="⌫"){if(cv2[ccur]&&!cFresh)cv2[ccur]=cv2[ccur].slice(0,-1);else if(ccur==="i"){ccur="f";cv2.f=cv2.f.slice(0,-1)}cFresh=false}
   else{if(cFresh){cv2[ccur]="";cFresh=false}if(ccur==="f"){if(cv2.f.length>=2)cv2.f="";cv2.f+=k;if(cv2.f.length===2){ccur="i";cFresh=!!cv2.i}}else{const v=cv2.i;if(v==="1"&&(k==="0"||k==="1"))cv2.i="1"+k;else cv2.i=k}}ceilSheet()}
-const askCeil=r=>{P.ceil=P.ceil||{};if(r&&r.lvl&&!P.ceil[ck(r)])setTimeout(()=>ceilSheet(ck(r),(r.unit?r.unit+" · ":"")+"niveau "+(LVLL[r.lvl]||r.lvl)),150)};
+let ceilAnchor=null;
+const askCeil=(r,force,seed)=>{P.ceil=P.ceil||{};if(r&&r.lvl&&(force||!P.ceil[ck(r)]))setTimeout(()=>{const i=P.rooms.indexOf(r);ceilAnchor=app.querySelector(`[data-ceilr="${i}"]`)||app.querySelectorAll(".ir")[i]||null;ceilSheet(ck(r),(r.unit?r.unit+" · ":"")+"niveau "+(LVLL[r.lvl]||r.lvl),seed)},150)};
 const UNITS=["N/A (maison)","Logement 1","Logement 2","Logement 3","Logement 4","Logement 5","Logement 6","Commercial 1","Commercial 2"];
 let unitTarget=null;
 function unitSheet(target){unitTarget=target;const sh=$("#sheet");sh._k=null;dimRoom=-1;
-  sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>${target==="new"?"Nouveau logement":"Nom du logement"}</span><button class="btn" data-shx>Fermer</button></h3><div class="pick">${UNITS.map(u=>`<button data-unitv="${esc(u)}">${esc(u)}</button>`).join("")}</div><div class="new"><input id="unitIn" placeholder="Écrire (ex. Appartement 3, Sous-sol)"><button class="btn k" data-unitok>OK</button></div>`;sh.classList.remove("ceil");sh.classList.add("show")}
+  sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>${target==="new"?"Nouveau logement":"Nom du logement"}</span><button class="btn" data-shx>Fermer</button></h3><div class="pick">${UNITS.map(u=>`<button data-unitv="${esc(u)}">${esc(u)}</button>`).join("")}</div><div class="new"><input id="unitIn" placeholder="Écrire (ex. Appartement 3, Sous-sol)"><button class="btn k" data-unitok>OK</button></div>`;sh.classList.remove("ceil");sh.style.height="";sh.classList.add("show")}
 function applyUnit(name){name=name==="N/A (maison)"?"":name;const sh=$("#sheet");sh.classList.remove("show");
-  if(unitTarget==="new"){const last=P.rooms[P.rooms.length-1];newRoom();const r=P.rooms[P.rooms.length-1];r.unit=name;r.lvl=last?last.lvl:"RDC";if(D.mode==="ink")r.name="Ligne "+P.rooms.length;save();mesures();askCeil(r)}
-  else{const i=+unitTarget,old=P.rooms[i].unit||"";P.rooms.forEach((r,j)=>{if(j>=i&&(r.unit||"")===old)r.unit=name});save();mesures();askCeil(P.rooms[i])}}
+  if(unitTarget==="new"){const last=P.rooms[P.rooms.length-1];newRoom();const r=P.rooms[P.rooms.length-1];r.unit=name;r.lvl=last?last.lvl:"RDC";if(D.mode==="ink")r.name="Ligne "+P.rooms.length;activeRow=r.id;save();mesures();askCeil(r,true,last?P.ceil&&P.ceil[ck(last)]:null)}
+  else{const i=+unitTarget,old=P.rooms[i].unit||"";P.ceil=P.ceil||{};const lv=new Set();P.rooms.forEach((r,j)=>{if(j>=i&&(r.unit||"")===old){r.unit=name;lv.add(r.lvl||"")}});
+    lv.forEach(l=>{const ok=old+"|"+l,nk=name+"|"+l;if(P.ceil[ok]&&!P.ceil[nk])P.ceil[nk]=Object.assign({},P.ceil[ok]);if(!P.rooms.some(r=>(r.unit||"")===old&&(r.lvl||"")===l))delete P.ceil[ok]});
+    save();mesures();askCeil(P.rooms[i],true)}}
+function fitIn(el,k){if(el.classList.contains("magd"))return;const r=el.getBoundingClientRect(),q=FL(k);let x=r.left,y=r.top,ch=false;
+  if(r.bottom>innerHeight-6){y=Math.max(6,innerHeight-6-r.height);ch=true}if(r.right>innerWidth-6){x=Math.max(6,innerWidth-6-r.width);ch=true}
+  if(ch){el.style.left=x+"px";el.style.top=y+"px";el.style.right="auto";el.style.bottom="auto";q.x=x;q.y=y;store()}}
+function magHit(el){const r=el.getBoundingClientRect();let best=null;document.querySelectorAll(".ir[data-rid]").forEach(row=>{const b=row.querySelector(".iw").getBoundingClientRect();if(r.top>b.bottom-30&&r.top<b.bottom+80)best=row.dataset.rid});return best}
+function magPlace(){const el=document.querySelector(".inkpal.flt"),q=FL("pal");if(!el)return;const ar=document.querySelector(".addrow");if(ar)ar.classList.toggle("magsp",!!q.mag);if(!q.mag){el.classList.remove("magd");return}
+  const rows=[...document.querySelectorAll(".ir[data-rid]")];if(!rows.length)return;const row=rows.find(x=>x.dataset.rid===activeRow)||rows[rows.length-1],b=row.querySelector(".iw").getBoundingClientRect();
+  el.classList.add("magd");el.style.position="absolute";el.style.top=(b.bottom+scrollY+6)+"px";el.style.left=Math.max(6,Math.min(q.x||14,innerWidth-el.offsetWidth-6))+"px";el.style.right="auto";el.style.bottom="auto"}
+addEventListener("resize",()=>{magPlace();document.querySelectorAll(".flt:not(.closed)").forEach(el=>fitIn(el,el.dataset.fk))});
 const FL=k=>{D.flt=D.flt||{};return D.flt[k]||(D.flt[k]={open:!(k==="pal"&&DEV()==="cell")})};
 const fltPos=k=>{const q=FL(k);if(q.x==null)return"";const x=Math.max(0,Math.min(q.x,innerWidth-80)),y=Math.max(0,Math.min(q.y,innerHeight-80));return`left:${x}px;top:${y}px;right:auto;bottom:auto`};
 const curToolIco=()=>{const t=document.createElement("div");t.innerHTML=toolPart();const b=t.querySelector(`[data-tool="${inkTool}"]`);return b?b.innerHTML:""};
 const stackBtn=(k,front,cls)=>`<button class="stack ${cls||""}" aria-label="Ouvrir le menu (glisser pour déplacer)"><i></i><i></i><i>${front}</i></button>`;
 const fltCtl=k=>`<span class="fctl"><button class="grip" aria-label="Glisser pour déplacer (toucher 2 fois : remettre à sa place)">⋮⋮</button><button class="fhide" aria-label="Regrouper">–</button></span>`;
 (function(){let drag=null,lastTap=0;
-  const setOpen=(el,k,o)=>{FL(k).open=o;el.classList.toggle("closed",!o);store()};
+  const setOpen=(el,k,o)=>{FL(k).open=o;el.classList.toggle("closed",!o);store();if(o)requestAnimationFrame(()=>fitIn(el,k))};
   document.addEventListener("pointerdown",e=>{const h=e.target.closest(".flt .grip,.flt .stack");if(!h)return;e.preventDefault();const el=h.closest(".flt"),r=el.getBoundingClientRect();
-    drag={el,k:el.dataset.fk,h,sx:e.clientX,sy:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};h.setPointerCapture&&h.setPointerCapture(e.pointerId)});
+    if(el.classList.contains("magd")){el.classList.remove("magd");el.style.position="";el.style.left=r.left+"px";el.style.top=r.top+"px"}drag={el,k:el.dataset.fk,h,sx:e.clientX,sy:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};h.setPointerCapture&&h.setPointerCapture(e.pointerId)});
   document.addEventListener("pointermove",e=>{if(!drag)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<7)return;drag.moved=true;if(FL(drag.k).open)setOpen(drag.el,drag.k,false);const r=drag.el.getBoundingClientRect();drag.dx=Math.min(drag.dx,r.width-10);drag.dy=Math.min(drag.dy,r.height-10)}
     const el=drag.el,x=Math.max(0,Math.min(e.clientX-drag.dx,innerWidth-el.offsetWidth)),y=Math.max(0,Math.min(e.clientY-drag.dy,innerHeight-el.offsetHeight));
     el.style.left=x+"px";el.style.top=y+"px";el.style.right="auto";el.style.bottom="auto";drag.x=x;drag.y=y});
   const end=()=>{if(!drag)return;const d=drag;drag=null;const q=FL(d.k);
-    if(d.moved){q.x=d.x;q.y=d.y;store();return}
+    if(d.moved){q.x=d.x;q.y=d.y;if(d.k==="pal"){const hit=magHit(d.el);q.mag=!!hit;if(hit)activeRow=hit;store();magPlace();if(hit)toast("🧲 Outils collés sous la ligne")}else store();return}
     if(d.h.classList.contains("stack")){setOpen(d.el,d.k,true);return}
     const now=Date.now();if(now-lastTap<350){q.x=q.y=null;store();d.el.style.left=d.el.style.top=d.el.style.right=d.el.style.bottom="";lastTap=0}else lastTap=now};
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
   document.addEventListener("click",e=>{const b=e.target.closest(".flt .fhide");if(!b)return;const el=b.closest(".flt");setOpen(el,el.dataset.fk,false)},true)})();
 function inkLines(){
   app.innerHTML=modeBar()+`<div class="rotate"><span style="font-size:22px">📱↻</span><span>Tourne ton cellulaire à l’horizontale pour écrire au doigt : les cases seront aussi larges que sur l’iPad.</span></div><p class="sample" style="margin:0 0 4px">Touche le niveau, écris pièce, pi · po × pi · po et plancher. Descriptif et note en bas (FT fenêtre, GR garde-robe). Outils en bas à gauche. <button class="btn" data-mode="lines" style="min-height:34px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
-  ${P.rooms.map((r,i)=>`${udiv(r,i)}<div class="ir">${rowHead(r,i)}<div class="iw"><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${sgrid(r,i)}</div>${audList("r:"+r.id)}</div>`).join("")}
+  <div class="inkwrap ${linkMode?"linking":""}">${P.rooms.map((r,i)=>`${udiv(r,i)}<div class="ir" data-rid="${r.id}">${rowHead(r,i)}<div class="iw"><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${sgrid(r,i)}</div>${audList("r:"+r.id)}</div>`).join("")}<canvas class="ink linkc" data-strip="m:liens" data-nat="1" aria-label="Traits entre les lignes"></canvas></div>
   <div class="addrow"><button class="btn k" data-addline>+ Ligne</button><button class="btn" data-addunit>+ Nouveau logement</button></div><div style="height:90px"></div><div class="inkpal flt ${FL("pal").open?"":"closed"}" data-fk="pal" style="${fltPos("pal")}">${stackBtn("pal",`<span class="cti">${curToolIco()}</span>`,"lt")}<span class="fbody">${fltCtl("pal")}<span class="tl">${toolPart()}</span></span></div>${fab("s:m")}`;
   app.querySelectorAll("canvas[data-strip]").forEach(c=>initInk(c,c.dataset.strip));
+  magPlace();
 }
 const ROOMS_L=["Salon","Salle à manger","Cuisine","Cuisine / salle à manger","Hall d’entrée","Vestibule","Salle familiale","Chambre principale","Chambre 2","Chambre 3","Chambre 4","Chambre 5","Salle de bain","Salle d’eau","Bureau","Salle de lavage","Walk-in","Rangement","Atelier","Salle de jeux","Mezzanine","Verrière","Garage"];
 const flTxt=r=>r.floor==="Autre"&&r.floorTxt?r.floorTxt:r.floor;
@@ -717,9 +779,9 @@ function mesures(){
 let dimRoom=-1;
 function pickRoom(i){const sh=$("#sheet"),r=P.rooms[i];dimRoom=-1;sh._k=null;
   sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Pièce · ligne ${i+1}</span><button class="btn" data-shx>Fermer</button></h3><div class="pick"><button class="man" data-pman="${i}">✎ Écrire manuellement</button>${ROOMS_L.map(n=>`<button data-pn="${esc(n)}" data-pi="${i}" aria-pressed="${r.name===n}">${esc(n)}</button>`).join("")}</div>`;
-  sh.classList.remove("ceil");sh.classList.add("show")}
+  sh.classList.remove("ceil");sh.style.height="";sh.classList.add("show")}
 function rePersistStrip(r){const k="r:"+r.id;if(P.ink[k]){P.inkV[k]=Date.now();save()}}
-function closeSheet(){const sh=$("#sheet");sh.classList.remove("show","ceil");sh.style.transform="";if(view==="m")render()}
+function closeSheet(){const sh=$("#sheet");sh.classList.remove("show","ceil");sh.style.height="";sh.style.transform="";if(view==="m")render()}
 {let y0=null;const sh=$("#sheet");
   sh.addEventListener("touchstart",e=>{if(e.target.closest(".grab,h3")&&!e.target.closest("button:not(.grab)")){y0=e.touches[0].clientY;sh.style.transition="none"}},{passive:true});
   sh.addEventListener("touchmove",e=>{if(y0===null)return;const dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
@@ -727,7 +789,7 @@ function closeSheet(){const sh=$("#sheet");sh.classList.remove("show","ceil");sh
   document.addEventListener("pointerdown",e=>{if(sh.classList.contains("show")&&!sh.contains(e.target)&&!e.target.closest(".fab,#ask,#pad")&&!$("#ask").classList.contains("show")){sh.classList.remove("show");sh.style.transform=""}},true)}
 const sheetDims=()=>$("#sheet").classList.contains("show")&&dimRoom>=0&&!$("#sheet")._k;
 function dimSheet(){const sh=$("#sheet"),r=P.rooms[dimRoom];if(!r){sh.classList.remove("show");return}
-  sh._k=null;sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Dimensions · ${esc([r.lvl,r.name].filter(Boolean).join(" · ")||"pièce")}</span><button class="btn k" data-shx>OK</button></h3>${dimEditor(r,"data-dk")}`;sh.classList.remove("ceil");sh.classList.add("show");pulse=null}
+  sh._k=null;sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Dimensions · ${esc([r.lvl,r.name].filter(Boolean).join(" · ")||"pièce")}</span><button class="btn k" data-shx>OK</button></h3>${dimEditor(r,"data-dk")}`;sh.classList.remove("ceil");sh.style.height="";sh.classList.add("show");pulse=null}
 const ORDER=["lf","li","wf","wi"];
 let pulse=null,fresh=false,lvlAsk=false;
 function afterKey(){if(sheetDims()){dimSheet();const r=P.rooms[dimRoom],b=app.querySelector(`[data-dimr="${dimRoom}"]`);if(b){b.textContent=hasDim(r)?r.raw||fmt(r):"Mesures…";b.classList.toggle("bad",!hasDim(r))}}else mesures()}
@@ -789,9 +851,10 @@ function toolPart(){const dot=d=>`<span class="dot" style="width:${d}px;height:$
   const penI=`<svg viewBox="0 0 24 24" style="stroke:currentColor"><path d="M5 19l1.2-4.2L16.5 4.5l3 3L9.2 17.8z" fill="none"/><path d="M5 19l1.2-4.2 3 3z" fill="${penColor}" stroke="${penColor}"/></svg>`;
   const hlI=`<svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="7" height="12" rx="1.5" transform="rotate(35 12.5 8.5)" fill="${hlColor}" stroke="#333" stroke-width="1.4"/><path d="M6.5 15.5l-2 3.5h5l1-1.5" fill="${hlColor}" stroke="#333" stroke-width="1.4"/><path d="M3 21.5h11" stroke="${hlColor}" stroke-width="3"/></svg>`;
   const cols=t=>PCOL.map(c=>`<button class="sw2" data-${t}="${c}" aria-pressed="${(t==="pcol"?penColor:hlColor)===c}" style="background:${c}" aria-label="Couleur"></button>`).join("");
-  return`<button class="ic tb" data-tool="pen" aria-pressed="${inkTool==="pen"}" aria-label="Crayon">${penI}</button>${toolOpen==="pen"?[1,2,3].map(n=>`<button class="ic sz" data-psz="${n}" aria-pressed="${penSize===n}" aria-label="Taille ${n}">${dot(n*3)}</button>`).join("")+cols("pcol"):""}<button class="ic tb" data-tool="hl" aria-pressed="${inkTool==="hl"}" aria-label="Surligneur">${hlI}</button>${toolOpen==="hl"?cols("hcol"):""}<button class="ic tb" data-tool="er" aria-pressed="${inkTool==="er"}" aria-label="Gomme">${ICO2.er}</button>${toolOpen==="er"?[[12,6],[28,11],[60,17]].map(([z,d])=>`<button class="ic sz" data-esz="${z}" aria-pressed="${erSize===z}" aria-label="Gomme ${z}"><span class="dot" style="width:${d}px;height:${d}px"></span></button>`).join(""):""}<button class="ic tb" data-undo aria-label="Annuler le dernier trait">${ICO.undo}</button>`}
+  return`<button class="ic tb" data-tool="pen" aria-pressed="${inkTool==="pen"}" aria-label="Crayon">${penI}</button>${toolOpen==="pen"?[1,2,3].map(n=>`<button class="ic sz" data-psz="${n}" aria-pressed="${penSize===n}" aria-label="Taille ${n}">${dot(n*3)}</button>`).join("")+cols("pcol"):""}<button class="ic tb" data-tool="hl" aria-pressed="${inkTool==="hl"}" aria-label="Surligneur">${hlI}</button>${toolOpen==="hl"?cols("hcol"):""}<button class="ic tb" data-tool="er" aria-pressed="${inkTool==="er"}" aria-label="Gomme">${ICO2.er}</button>${toolOpen==="er"?[[12,6],[28,11],[60,17]].map(([z,d])=>`<button class="ic sz" data-esz="${z}" aria-pressed="${erSize===z}" aria-label="Gomme ${z}"><span class="dot" style="width:${d}px;height:${d}px"></span></button>`).join(""):""}<button class="ic tb" data-undo aria-label="Annuler le dernier trait">${ICO.undo}</button>${D.mode==="ink"&&view==="m"&&!document.querySelector("#pad.show")?`<button class="ic tb lk" data-linkm aria-pressed="${linkMode}" aria-label="Trait libre entre les lignes"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3v18M7 16l5 5 5-5M7 8l5-5 5 5"/></svg></button>`:""}`}
 const refreshTools=()=>{document.querySelectorAll(".tl").forEach(e=>e.innerHTML=toolPart());document.querySelectorAll(".inkpal .cti").forEach(e=>e.innerHTML=curToolIco())};
-function toolClick(b){if(b.dataset.tool){const t=b.dataset.tool;if(inkTool===t)toolOpen=toolOpen===t?null:t;else{inkTool=t;toolOpen=null}}
+let linkMode=false,activeRow=null;
+function toolClick(b){if(b.hasAttribute("data-linkm")){linkMode=!linkMode;const w=document.querySelector(".inkwrap");if(w)w.classList.toggle("linking",linkMode);refreshTools();toast(linkMode?"Trait libre : écris par-dessus les lignes":"Trait libre fermé");return}if(b.dataset.tool){const t=b.dataset.tool;if(inkTool===t)toolOpen=toolOpen===t?null:t;else{inkTool=t;toolOpen=null}}
   else if(b.dataset.hcol){hlColor=b.dataset.hcol;inkTool="hl"}
   else if(b.dataset.psz){penSize=+b.dataset.psz;inkTool="pen"}else if(b.dataset.pcol){penColor=b.dataset.pcol;inkTool="pen"}else if(b.dataset.esz){erSize=+b.dataset.esz;inkTool="er"}
   else if(b.hasAttribute("data-undo")){const c=b.dataset.undok?app.querySelector(`canvas[data-strip="${CSS.escape(b.dataset.undok)}"]`):lastInk;if(c&&c._undo)c._undo();return}
@@ -806,7 +869,7 @@ function initInk(c,k,src){
   c._clear=()=>{x.clearRect(0,0,w,h);dirty=true;hist.length=0;if(c.dataset.strip)persist(k,c.toDataURL("image/png"))};
   c._clearRegion=(a,b2,c2,d2)=>{try{hist.push(x.getImageData(0,0,c.width,c.height))}catch(e){}x.clearRect(a*w,b2*h,(c2-a)*w,(d2-b2)*h);return persist(k,c.toDataURL("image/png"))};
   c._undo=()=>{if(!hist.length){toast("Rien à annuler");return}x.putImageData(hist.pop(),0,0);if(c.dataset.strip)persist(k,c.toDataURL("image/png"))};
-  const load=d=>{if(!d)return;const im=new Image();im.onload=()=>x.drawImage(im,0,0,w,h);im.src=d};
+  const load=d=>{if(!d)return;const im=new Image();im.onload=()=>{if(c.dataset.nat)x.drawImage(im,0,0,im.width/dpr,im.height/dpr);else x.drawImage(im,0,0,w,h)};im.src=d};
   if(src!==undefined)load(src);else if(P.ink[k])idbDo("get",P.ink[k]).then(async d=>{if(!d&&P.inkUp&&P.inkUp[k]){const b=await ghBlob(inkPath(P,k));if(b){d=await blobURL(b);idbDo("put",d,P.ink[k])}}load(d)});
   const drawLive=()=>{o.clearRect(0,0,w,h);if(!pts||pts.length<1)return;const P2=straight?[pts[0],pts[pts.length-1]]:pts;
     if(inkTool==="hl"){o.globalAlpha=1;o.strokeStyle=hlColor;o.lineWidth=18;o.lineCap="butt";o.beginPath();o.moveTo(P2[0].x,P2[0].y);P2.forEach(q=>o.lineTo(q.x,q.y));o.stroke();o.lineCap="round";ov.style.opacity=.4;return}
@@ -823,8 +886,9 @@ function initInk(c,k,src){
       if(inkTool==="er"){x.save();x.globalCompositeOperation="destination-out";x.lineWidth=erSize;x.beginPath();x.moveTo(l.x,l.y);x.lineTo(q.x,q.y);x.stroke();x.restore();pts.push(q);dirty=true;continue}
       if(Math.hypot(q.x-l.x,q.y-l.y)>2.5){pts.push(q);if(!straight){clearTimeout(hold);hold=setTimeout(()=>{if(pts&&pts.length>6){straight=true;drawLive()}},550)}}}
     if(inkTool!=="er"){drawLive();dirty=true}});
-  const end=()=>{clearTimeout(hold);if(!pts)return;if(inkTool!=="er"){x.save();x.globalAlpha=inkTool==="hl"?.4:1;x.setTransform(1,0,0,1,0,0);x.drawImage(ov,0,0);x.restore();o.clearRect(0,0,w,h)}
-    pts=null;straight=false;if(dirty&&c.dataset.strip){dirty=false;persist(k,c.toDataURL("image/png"))}};
+  const end=()=>{clearTimeout(hold);if(!pts)return;if(inkTool!=="er"&&pts.length===1){const q=pts[0];o.clearRect(0,0,w,h);ov.style.opacity=inkTool==="hl"?.4:1;o.fillStyle=inkTool==="hl"?hlColor:penColor;o.beginPath();o.arc(q.x,q.y,inkTool==="hl"?9:Math.max(1.3,[0,1.1,2.1,3.6][penSize]*.9),0,7);o.fill();dirty=true}
+    if(inkTool!=="er"){x.save();x.globalAlpha=inkTool==="hl"?.4:1;x.setTransform(1,0,0,1,0,0);x.drawImage(ov,0,0);x.restore();o.clearRect(0,0,w,h)}
+    pts=null;straight=false;if(dirty&&c.dataset.strip){dirty=false;persist(k,c.toDataURL("image/png"))}if(k.startsWith("r:")){activeRow=k.slice(2);magPlace()}};
   c.addEventListener("pointerup",()=>{end();$("#ecur").style.display="none"});c.addEventListener("pointerleave",()=>{$("#ecur").style.display="none"});c.addEventListener("pointercancel",()=>{clearTimeout(hold);pts=null;o.clearRect(0,0,w,h)});
 }
 function composeInk(d,k,p){return new Promise(res=>{const im=new Image();im.onload=()=>{const o=document.createElement("canvas");o.width=im.width;o.height=im.height;const x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,o.width,o.height);
@@ -846,7 +910,7 @@ function openPad(k){if(k.startsWith("r:"))k="rn:"+k.slice(2);padK=k;const f=k.st
   const c=$("#padC"),n=c.cloneNode();n.hidden=false;c.replaceWith(n);P.kt=P.kt||{};$("#padTx").value=P.kt[k]||"";$("#padTx").hidden=true;$("#padKb").textContent="Clavier";initInk(n,k);lastInk=n;}
 $("#padClr").addEventListener("click",()=>ask("Tout effacer dans cette note ?").then(ok=>{if(ok){$("#padC")._clear();$("#padTx").value=""}}));
 $("#padKb").addEventListener("click",()=>{const t=$("#padTx"),c=$("#padC");const kb=t.hidden;t.hidden=!kb;c.hidden=kb;$("#padKb").textContent=kb?"Crayon / dessin":"Clavier";if(kb)t.focus()});
-$("#padTools").addEventListener("click",e=>{const b=e.target.closest("[data-tool],[data-undo],[data-psz],[data-pcol],[data-esz],[data-hcol]");if(b)toolClick(b)});
+$("#padTools").addEventListener("click",e=>{const b=e.target.closest("[data-tool],[data-undo],[data-psz],[data-pcol],[data-esz],[data-hcol],[data-linkm]");if(b)toolClick(b)});
 $("#padNo").addEventListener("click",()=>{$("#pad").classList.remove("show");padK=null});
 $("#padOk").addEventListener("click",async()=>{const k=padK;$("#pad").classList.remove("show");if(!k)return;P.kt=P.kt||{};const tx=$("#padTx").value.trim();if(tx)P.kt[k]=tx;else delete P.kt[k];await persist(k,$("#padC").toDataURL("image/png"));toast("Note enregistrée");if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()});
 new MutationObserver(()=>app.querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(async b=>{if(!b&&au.dataset.rp){b=await ghBlob(au.dataset.rp);if(b)idbDo("put",b,au.dataset.aud)}if(b)au.src=URL.createObjectURL(b);else{const s=document.createElement("span");s.className="lbl";s.textContent=au.dataset.up?"(enregistrée sur un autre appareil)":"(audio introuvable)";au.replaceWith(s)}})})).observe(app,{childList:true,subtree:true});
@@ -862,7 +926,7 @@ app.addEventListener("click",e=>{
     const fin=()=>{rePersistStrip(r);mesures();askCeil(r)};if(wasHand&&cv&&cv._clearRegion)cv._clearRegion(0,0,GC[1],GT).then(fin);else fin();return}
   if(b.dataset.unitr!==undefined){unitSheet(b.dataset.unitr);return}
   if(b.hasAttribute("data-addunit")){unitSheet("new");return}
-  if(b.dataset.ceilr!==undefined){const r=P.rooms[+b.dataset.ceilr];if(!r.lvl){toast("Choisis d’abord le niveau");return}ceilSheet(ck(r),(r.unit?r.unit+" · ":"")+"niveau "+(LVLL[r.lvl]||r.lvl));return}
+  if(b.dataset.ceilr!==undefined){const r=P.rooms[+b.dataset.ceilr];if(!r.lvl){toast("Choisis d’abord le niveau");return}ceilAnchor=b;ceilSheet(ck(r),(r.unit?r.unit+" · ":"")+"niveau "+(LVLL[r.lvl]||r.lvl));return}
   if(b.dataset.tag){const r=P.rooms[b.dataset.ri!==undefined?+b.dataset.ri:room],t=b.dataset.tag;if(t==="irr")r.irr=r.irr?0:1;else{const n=+b.dataset.n;r[t]=r[t]==n?0:n}save();rePersistStrip(r);mesures();return}
   if(b.dataset.mic){micClick(b.dataset.mic);return}
   if(b.dataset.notes){notesSheet(b.dataset.notes);return}
@@ -871,12 +935,16 @@ app.addEventListener("click",e=>{
   if(b.dataset.del){const k=b.dataset.del,i=+b.dataset.i;ask("Supprimer la note vocale "+(i+1)+" ?").then(ok=>{if(!ok)return;const l=P.aud[k]||[],a=l.splice(i,1)[0];if(a&&!a.demo)idbDo("delete",a.id);save();refreshMic(k);toast("Note supprimée")});return}
   if(b.dataset.mode){D.mode=b.dataset.mode;store();mesures();return}
   if(b.dataset.bx){cur=b.dataset.bx;fresh=true;mesures();return}
-  if(b.dataset.tool||b.dataset.psz||b.dataset.pcol||b.dataset.esz||b.dataset.hcol){toolClick(b);return}
+  if(b.dataset.tool||b.dataset.psz||b.dataset.pcol||b.dataset.esz||b.dataset.hcol||b.hasAttribute("data-linkm")){toolClick(b);return}
   if(b.hasAttribute("data-undo")){toolClick(b);return}
   if(b.dataset.undok){const c=app.querySelector(`canvas[data-strip="${CSS.escape(b.dataset.undok)}"]`);if(c&&c._undo)c._undo();return}
   if(b.dataset.nmr!==undefined){pickRoom(+b.dataset.nmr);return}
   if(b.dataset.nmlist!==undefined){P.rooms[+b.dataset.nmlist].nmFree=0;store();pickRoom(+b.dataset.nmlist);return}
-  if(b.hasAttribute("data-addline")){newRoom();mesures();if(D.mode==="ink"){const cs=app.querySelectorAll(".ir");cs[cs.length-1].scrollIntoView({block:"center"});return}if(D.mode==="lines"){pickRoom(P.rooms.length-1)}return}
+  if(b.hasAttribute("data-addline")){const prev=P.rooms[P.rooms.length-1];newRoom();const nr=P.rooms[P.rooms.length-1];activeRow=nr.id;
+    if(prev&&(prev.lvlHand||prev.lvlInk)&&D.mode==="ink"){nr.lvl="";nr.lvlHand=prev.lvlHand?1:0;nr.lvlInk=1;const pc=document.querySelector(`canvas[data-strip="r:${prev.id}"]`);
+      if(pc){const oc=document.createElement("canvas");oc.width=pc.width;oc.height=pc.height;oc.getContext("2d").drawImage(pc,0,0,pc.width*GC[1],pc.height*GT,0,0,pc.width*GC[1],pc.height*GT);
+        persist("r:"+nr.id,oc.toDataURL("image/png")).then(()=>{mesures();const cs=app.querySelectorAll(".ir");cs[cs.length-1].scrollIntoView({block:"center"})});return}}
+    mesures();if(D.mode==="ink"){const cs=app.querySelectorAll(".ir");cs[cs.length-1].scrollIntoView({block:"center"});return}if(D.mode==="lines"){pickRoom(P.rooms.length-1)}return}
   if(b.dataset.lx){const i=+b.dataset.lx,r=P.rooms[i];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(i,1);room=0;save();mesures()});return}
   if(b.id==="selB"){selMode=!selMode;sel=new Set();home();return}
   if(b.id==="archB"){showArch=true;selMode=false;sel=new Set();home();window.scrollTo(0,0);return}
@@ -971,7 +1039,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="2.5";
+const APPV="2.6";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -1002,7 +1070,7 @@ async function put(path,content,msg){
   const r=await gh(path,{method:"PUT",body:JSON.stringify({message:msg,content,...(sha?{sha}:{})})});
   shas[path]=r.content.sha;
 }
-const itemName=(p,k)=>{if(k==="g:fiche")return"Note generale";if(k==="s:q")return"Section Questions";if(k==="s:m")return"Section Mesures";if(k==="s:s")return"Section Verifier";if(k.startsWith("rn:")){const r=p.rooms.find(x=>"rn:"+x.id===k);return(r?r.name||"Piece":"Piece")+" note"}if(k.startsWith("q:")){const f=F.find(x=>x.id===k.slice(2));return f?f.t:k}const r=p.rooms.find(x=>"r:"+x.id===k);return r?(r.name||"Piece")+(r.desc?" "+r.desc:""):k};
+const itemName=(p,k)=>{if(k==="g:fiche")return"Note generale";if(k==="m:liens")return"Traits entre les lignes";if(k==="s:q")return"Section Questions";if(k==="s:m")return"Section Mesures";if(k==="s:s")return"Section Verifier";if(k.startsWith("rn:")){const r=p.rooms.find(x=>"rn:"+x.id===k);return(r?r.name||"Piece":"Piece")+" note"}if(k.startsWith("q:")){const f=F.find(x=>x.id===k.slice(2));return f?f.t:k}const r=p.rooms.find(x=>"r:"+x.id===k);return r?(r.name||"Piece")+(r.desc?" "+r.desc:""):k};
 async function testGH(){const m=$("#ghMsg");if(m)m.textContent="Test en cours…";
   try{if(!GH.owner||!GH.repo||!GH.token)throw new Error("Remplis les trois cases");const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}`,{headers:{Authorization:"Bearer "+GH.token}});
     if(!r.ok)throw new Error(r.status===404?"Espace introuvable ou clé sans accès (404)":r.status===401?"Clé refusée (401)":"GitHub "+r.status);
