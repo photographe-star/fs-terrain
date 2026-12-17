@@ -109,9 +109,11 @@ html[data-dev=cell] .flt .fhide{width:32px!important;height:32px!important}
 
 /* v2.8 */
 .addrow .btn{min-height:84px!important;font-size:19px}
-.addrow .btn[data-addunit]{border:2px solid #c62828;color:#c62828;background:var(--bg)}
+.addrow .btn[data-addunit]{border:2px solid #c62828;color:#191919;background:#e53935}
+.rm.addl{background:#e53935!important;color:#191919!important;border-color:#c62828!important}.rm.addl span{color:#191919!important;opacity:.8}
+.sheet.ceil [data-shx]{min-height:56px;padding:0 26px;font-size:17px;font-weight:800}
 .rm.addp{background:var(--ink);color:var(--bg)}.rm.addp span{color:inherit;opacity:.75}
-.rm.addl{border-color:#c62828;color:#c62828}
+
 .rooms .rm{position:relative;touch-action:pan-y}
 .rm .rmact{display:none}
 .rm.sw .rmact{display:flex;position:absolute;inset:0;gap:4px;padding:4px;background:var(--bg)}
@@ -526,8 +528,9 @@ function tally(p){const r={blue:0,red:0,green:0,na:0,opt:0};F.forEach(f=>r[st(p,
 const hasAud=r=>((P&&P.aud["r:"+r.id])||[]).length>0;
 const hasDim=r=>(r.lf!==""&&r.wf!=="")||!!r.raw;
 const hasInk=r=>!!(P&&P.ink["r:"+r.id]);
-function roomOk(r){return hasAud(r)||hasInk(r)||(hasDim(r)&&r.floor&&r.lvl)}
-const roomTxt=r=>roomOk(r)?(hasDim(r)?(r.raw||fmt(r))+(r.floor?" · "+r.floor:""):(hasInk(r)?"Manuscrit à transcrire":"Audio à transcrire")):"À compléter";
+const blankRoom=r=>!hasDim(r)&&!hasAud(r)&&!hasInk(r)&&!r.desc&&!r.floorTxt&&!r.ft&&!r.gr&&!r.irr&&!(P&&(P.ink["rn:"+r.id]||(P.aud["rn:"+r.id]||[]).length||(P.kt&&P.kt["r:"+r.id])));
+function roomOk(r){return blankRoom(r)||hasAud(r)||hasInk(r)||(hasDim(r)&&r.floor&&r.lvl)}
+const roomTxt=r=>blankRoom(r)?"Pas commencée":roomOk(r)?(hasDim(r)?(r.raw||fmt(r))+(r.floor?" · "+r.floor:""):(hasInk(r)?"Manuscrit à transcrire":"Audio à transcrire")):"À compléter";
 const MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 let rec=null;
 const mmss=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
@@ -554,7 +557,7 @@ function parseDims(s){s=(s||"").trim().toLowerCase();if(/^\d{4}$/.test(s))return
   return m?{lf:m[1],li:m[2]||"",wf:m[3],wi:m[4]||""}:null}
 function head(t,s){$("#hT").textContent=t;$("#hS").textContent=s;$("#back").classList.toggle("show",view!=="home");$("#home").classList.toggle("show",view!=="home"&&view!=="fiche");
   const nv=$("#secnav"),on=P&&["fiche","q","m","s"].includes(view);nv.hidden=!on;
-  if(on){const t2=tally(P),rOk=P.rooms.filter(roomOk).length,miss=t2.red+t2.blue+(P.rooms.length-rOk)+(P.rooms.length?0:1);
+  if(on){const t2=tally(P),rOk=P.rooms.filter(roomOk).length,miss=t2.red+t2.blue+(P.rooms.length-rOk)+(P.rooms.some(r=>!blankRoom(r))?0:1);
     const dot=c=>`<i class="${c}"></i>`;
     nv.innerHTML=[["q","Questions",dot(t2.red?"r":t2.blue?"b":"g")+(t2.green+t2.na)+"/"+F.length],["m","Mesures",dot(!P.rooms.length?"":rOk===P.rooms.length?"g":"r")+P.rooms.length+" pièce"+(P.rooms.length>1?"s":"")],["s","Vérifier",dot(P.fini&&!isDirty(P)?"g":miss?"r":"b")+(P.fini&&!isDirty(P)?"Envoyée":miss?miss+" manque"+(miss>1?"nt":""):"Prête")]].map(([v,l,x])=>`<button data-sv="${v}" ${view===v?'aria-current="page"':""}><span class="snl">${l}<span class="sdot"> ·</span></span><span class="snx">${x}</span></button>`).join("")}
   requestAnimationFrame(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px"))}
@@ -603,11 +606,11 @@ function fiche(){
   <div class="tiles">
    <button class="tile" data-v="q"><span class="n">1 · Avec le propriétaire</span><b>Questions</b><span>${q} / ${tot} faites${t.blue?` · ${t.blue} à valider`:""}${t.red?` · ${t.red} à remplir`:""}</span><span class="bar">${seg(q,"var(--green)")}${seg(t.blue,"var(--blue)")}${seg(t.red,"var(--red)")}</span></button>
    <button class="tile" data-v="m"><span class="n">2 · Seul, au laser</span><b>Mesures des pièces</b><span>${P.rooms.length} pièce${P.rooms.length>1?"s":""}${P.rooms.length-rOk?` · ${P.rooms.length-rOk} incomplète${P.rooms.length-rOk>1?"s":""}`:""}</span><span class="bar">${P.rooms.length?`<i style="width:${rOk/P.rooms.length*100}%;background:var(--green)"></i>`:""}</span></button>
-   <button class="tile" data-v="s"><span class="n">3 · Avant de partir</span><b>Vérifier et envoyer</b><span>${P.fini?"Terminée ✓ ":""}${isDirty(P)?"Pas encore envoyée":P.s?"Envoyée":"Ce qui manque, puis l’envoi"}</span><span class="bar">${(()=>{const m=t.red+t.blue+(P.rooms.length-rOk)+(P.rooms.length?0:1),done=P.fini&&!isDirty(P);return`<i style="width:${done?100:Math.max(4,(1-m/(tot+Math.max(1,P.rooms.length)))*100)}%;background:${done?"var(--green)":P.fini?"var(--blue)":"var(--red)"}"></i>`})()}</span></button>
+   <button class="tile" data-v="s"><span class="n">3 · Avant de partir</span><b>Vérifier et envoyer</b><span>${P.fini?"Terminée ✓ ":""}${isDirty(P)?"Pas encore envoyée":P.s?"Envoyée":"Ce qui manque, puis l’envoi"}</span><span class="bar">${(()=>{const m=t.red+t.blue+(P.rooms.length-rOk)+(P.rooms.some(r=>!blankRoom(r))?0:1),done=P.fini&&!isDirty(P);return`<i style="width:${done?100:Math.max(4,(1-m/(tot+Math.max(1,P.rooms.length)))*100)}%;background:${done?"var(--green)":P.fini?"var(--blue)":"var(--red)"}"></i>`})()}</span></button>
   </div>
   ${sendBox()}
   <div class="fnotes"><h3 style="margin:0 0 4px;font-size:17px">Notes générales de la visite</h3>${allNotes(P).includes("g:fiche")?audList("g:fiche")+inkThumb("g:fiche")+(P.kt&&P.kt["g:fiche"]?`<div class="ktxt">${esc(P.kt["g:fiche"])}</div>`:""):'<p class="sample">Utilise les boutons ronds en bas à droite pour dicter ou écrire une note générale.</p>'}</div>${fab("g:fiche")}
-  <div class="acts" style="margin-top:22px"><button data-a="arch">${P.arch?"Désarchiver":"Archiver cette fiche"}</button></div>`;
+  <div class="acts" style="margin-top:22px;flex-direction:column;align-items:flex-start;gap:10px"><button data-a="arch">${P.arch?"Désarchiver":"Archiver cette fiche"}</button><button data-a="delf" style="color:var(--red);border-color:var(--red)">Supprimer cette fiche</button></div>`;
 }
 const PREF={egouts:["Municipalité","Fosse septique"],allee:["Asphalte","Gravier"],eau:["Municipalité"],fondation:["Béton coulé","Pierre","Dalle de béton au sol"],revetement:["Brique","Vinyle"],toiture:["Membrane élastomère","Bardeaux d’asphalte"],fenestration:["PVC","Aluminium"],energie:["Électricité","Biénergie"],mode:["Plinthes électriques"],armoire:["Bois","Mélamine"]};
 let freqCache=null;
@@ -745,6 +748,7 @@ const fltCtl=k=>`<span class="fctl"><button class="grip" aria-label="Glisser pou
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
   document.addEventListener("click",e=>{const b=e.target.closest(".flt .fhide");if(!b)return;const el=b.closest(".flt");setOpen(el,el.dataset.fk,false)},true)})();
 function inkLines(){
+  if(!P.rooms.length)newRoom();
   app.innerHTML=modeBar()+`<div class="rotate"><span style="font-size:22px">📱↻</span><span>Tourne ton cellulaire à l’horizontale pour écrire au doigt : les cases seront aussi larges que sur l’iPad.</span></div><p class="sample" style="margin:0 0 4px">Touche le niveau, écris pièce, pi · po × pi · po et plancher. Descriptif et note en bas (FT fenêtre, GR garde-robe). Outils en bas à gauche. <button class="btn" data-mode="lines" style="min-height:34px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
   <div class="inkwrap ${linkMode?"linking":""}">${P.rooms.map((r,i)=>`${udiv(r,i)}<div class="ir" data-rid="${r.id}">${rowHead(r,i)}<div class="iw"><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${sgrid(r,i)}</div>${audList("r:"+r.id)}</div>`).join("")}<canvas class="ink linkc" data-strip="m:liens" data-nat="1" aria-label="Traits entre les lignes"></canvas></div>
   <div class="addrow"><button class="btn k" data-addline>+ Ligne</button><button class="btn" data-addunit>+ Nouveau logement</button></div><div style="height:90px"></div><div class="inkpal flt ${FL("pal").open?"":"closed"}" data-fk="pal" style="${fltPos("pal")}">${stackBtn("pal",`<span class="cti">${curToolIco()}</span>`,"lt")}<span class="fbody">${fltCtl("pal")}<span class="tl">${toolPart()}</span></span></div>${fab("s:m")}`;
@@ -814,7 +818,7 @@ let pulse=null,fresh=false,lvlAsk=false;
 function afterKey(){if(sheetDims()){dimSheet();const r=P.rooms[dimRoom],b=app.querySelector(`[data-dimr="${dimRoom}"]`);if(b){b.textContent=hasDim(r)?r.raw||fmt(r):"Mesures…";b.classList.toggle("bad",!hasDim(r))}}else mesures()}
 function key(k){
   const r=sheetDims()?P.rooms[dimRoom]:P.rooms[room];
-  if(k==="next"){if(!roomOk(r)){toast(!hasDim(r)?"Il manque une dimension (ou dicte la pièce)":"Choisis l’étage et le plancher");return}if(room<P.rooms.length-1){room++;cur="lf"}else newRoom();save();mesures();window.scrollTo(0,0);return}
+  if(k==="next"){if(!roomOk(r)||blankRoom(r)){toast(!hasDim(r)?"Il manque une dimension (ou dicte la pièce)":"Choisis l’étage et le plancher");return}if(room<P.rooms.length-1){room++;cur="lf"}else newRoom();save();mesures();window.scrollTo(0,0);return}
   if(k==="C"){if(!hasDim(r))return;ask("Effacer les mesures de "+(r.name||"cette pièce")+" ?").then(ok=>{if(ok){r.lf=r.li=r.wf=r.wi="";r.raw="";cur="lf";save();afterKey()}});return}
   const i=ORDER.indexOf(cur);
   if(k==="nextbox"){cur=ORDER[Math.min(3,i+1)];fresh=true}
@@ -837,7 +841,7 @@ function key(k){
 function check(){
   head(P.addr,"Vérifier et envoyer");
   const miss=F.filter(f=>st(P,f)==="red"),blue=F.filter(f=>st(P,f)==="blue"),badR=P.rooms.filter(r=>!roomOk(r));
-  const n=miss.length+blue.length+badR.length+(P.rooms.length?0:1);
+  const n=miss.length+blue.length+badR.length+(P.rooms.some(r=>!blankRoom(r))?0:1);
   app.innerHTML=n?`<h2>Il manque ${n} chose${n>1?"s":""}</h2><p class="sample">Touche « Aller » pour corriger, ou « Ne s’applique pas » si c’est voulu.</p><div class="chk">
    ${miss.map(f=>`<div class="ln"><div><b>${esc(f.t)}</b><div class="w">Obligatoire, pas encore rempli</div></div><div class="bt"><button data-na="${f.id}">N/A · ne s’applique pas</button><button data-goq="${f.id}">Aller →</button></div></div>`).join("")}
    ${blue.map(f=>`<div class="ln b"><div><b>${esc(f.t)}</b><div class="w">Pré-rempli (${esc((P.sel[f.id]||[]).join(", "))}), pas confirmé</div></div><div class="bt"><button data-cf="${f.id}">Confirmer</button><button data-goq="${f.id}">Aller →</button></div></div>`).join("")}
@@ -1008,6 +1012,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.gor){room=+b.dataset.gor;cur="lf";D.mode="pad";go("m");spot(app.querySelector(".ed"));return}
   if(b.dataset.a==="resend"){P.u=Date.now();store();syncPill();sync(true);return}
   if(b.dataset.a==="fin"){P.fini=1;save();check();toast(navigator.onLine?"Envoi en cours…":"Hors ligne : la fiche partira au retour du réseau");sync();return}
+  if(b.dataset.a==="delf"){const p=P;ask("Supprimer la fiche « "+(p.addr||"sans adresse")+" » ?","Elle disparaîtra de tous tes appareils. Une copie reste sur le serveur au besoin.","Supprimer").then(ok=>{if(!ok)return;setFlag(p,"del",1);toast("Fiche supprimée");go("home");sync()});return}
   if(b.dataset.a==="arch"){setFlag(P,"arch",P.arch?0:1);toast(P.arch?"Archivée":"Désarchivée");go("home");sync();return}
   if(b.dataset.qn){qi+=+b.dataset.qn;questions();window.scrollTo(0,0);return}
   if(b.dataset.dv!==undefined){D.dev=b.dataset.dv||undefined;store();settings();return}
@@ -1067,7 +1072,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="2.8";
+const APPV="2.9";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
