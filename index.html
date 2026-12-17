@@ -68,7 +68,7 @@ html[data-dev=ordi] #cards,html[data-dev=ipad] #cards{column-gap:12px;row-gap:10
 .pairw{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
 .pairw.pw-allee{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 html[data-dev=cell] .pairw{grid-template-columns:1fr}
-.pairw .card.wide{grid-column:auto}
+.pairw .card.wide,html[data-dev] #cards .pairw .card{grid-column:auto!important}
 .pairw .opts{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 .card .opts{gap:5px}.opt{min-height:40px;padding:6px 10px;gap:8px}
 .opts.fq{grid-auto-rows:minmax(30px,auto)}
@@ -394,7 +394,7 @@ html[data-dev=cell] .secnav button{min-height:44px;font-size:13px}html[data-dev=
 .inkpal .ic.tb{width:62px;height:62px}.inkpal .ic.tb svg{width:28px;height:28px}
 .sgr .cg.ft{position:absolute;display:grid;grid-template-columns:repeat(3,auto);gap:5px;align-content:center;pointer-events:auto}
 .sgr .cg.ft button{min-width:60px;height:30px;font-size:13px;border-radius:15px}
-.sgr .cg.irr{transform:translate(-50%,-50%);z-index:2}.sgr .cg.irr button{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);height:28px;padding:0 10px}
+.sgr .cg.irr{transform:translateX(-50%);z-index:2}.sgr .cg.irr button{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);height:28px;padding:0 10px}
 .sgr .cg.lv{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:4px}.sgr .cg.lv button{min-width:0;height:auto;padding:0;font-size:13px;border-radius:10px}
 .sgr .cg.lvh button{width:32px;height:28px;min-width:0;padding:0;font-size:13px}
 .sgr .ri svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -670,8 +670,8 @@ function sgrid(r,i){const T=pc(GT);
   <span class="lb" style="left:0;top:0">Niveau</span><span class="lb" style="left:${pc(GC[1])};top:0">Pièce</span><span class="lb" style="left:${pc(GD[0])};top:0">pi</span><span class="lb" style="left:${pc(GD[1])};top:0">po</span><span class="xx" style="left:${pc((GD[2]+GD[3])/2)};top:${pc(GT/2)}">×</span><span class="lb" style="left:${pc(GD[3])};top:0">pi</span><span class="lb" style="left:${pc(GD[4])};top:0">po</span><span class="lb" style="left:${pc(GC[3])};top:0">Plancher</span>
   <span class="lb" style="left:0;top:${T}">Descriptif :</span><span class="lb" style="left:35%;top:${T}">Note :</span>
   ${r.lvlHand?`<div class="cg lvh" style="left:calc(${pc(GC[1])} - 36px);bottom:calc(${pc(1-GT)} + 4px)"><button data-lvlc="__hand" data-ri="${i}" aria-pressed="true" aria-label="Revenir aux choix de niveau">✎</button></div>`:`<div class="cg lv" style="left:4px;top:18px;bottom:calc(${pc(1-GT)} + 4px);width:calc(${pc(GC[1])} - 8px)">${LVL.map(n=>`<button data-lvlc="${esc(n)}" data-ri="${i}" aria-pressed="${r.lvl===n}">${LVLL[n].replace("1 · RDC","1")}</button>`).join("")}<button data-lvlc="__hand" data-ri="${i}" aria-pressed="false" aria-label="Écrire le niveau à la main">✎</button></div>`}
-  <div class="cg irr" style="left:${pc(GC[3])};top:${T}"><button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrég.</button></div>
-  <div class="cg ft" style="right:6px;top:${T};bottom:0">${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} fenêtre${n>1?"s":""}</button>`).join("")}${[1,2].map(n=>`<button class="gr" data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} garde<br>robe${n>1?"s":""}</button>`).join("")}</div>
+  <div class="cg irr" style="left:${pc(GC[3])};top:calc(${T} - 34px)"><button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrég.</button></div>
+  <div class="cg ft" style="right:6px;top:${T};bottom:0">${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} Fenêtre${n>1?"s":""}</button>`).join("")}${[1,2].map(n=>`<button class="gr" data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} Garde-<br>robe${n>1?"s":""}</button>`).join("")}</div>
   <div class="ri" style="right:6px;top:4px"><button data-iclr="r:${r.id}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>
   ${r.ft||r.gr?`<span class="nt" style="left:calc(35% + 8px);bottom:6px">${esc([r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":""].filter(Boolean).join(", "))}</span>`:""}</div>`}
 const ck=r=>(r.unit||"")+"|"+(r.lvl||"");
@@ -772,7 +772,7 @@ function mesures(){
    <label class="l">Fenêtres et garde-robes</label><div class="tg">${tagBtns(room,r,0)}</div>
    <label class="l">Notes de la pièce</label><div class="acts">${micBtn("r:"+r.id,0,"Note vocale de la pièce")}<button class="mic" data-pad="r:${r.id}">${PEN}<span>Écrire une note de la pièce</span></button></div>${audList("r:"+r.id)}${inkThumb("rn:"+r.id)}${P.kt&&P.kt["rn:"+r.id]?`<div class="ktxt">${esc(P.kt["rn:"+r.id])}</div>`:""}
    <p class="hint">Une pièce dictée compte comme faite : l’audio sera transcrit ensuite. Les boutons ronds en bas à droite font la même chose.</p>
-   <button class="btn" data-a="delr" style="margin-top:18px">Supprimer cette pièce</button>
+   <div class="acts" style="margin-top:18px"><button class="btn" data-a="clrr">Effacer le contenu</button><button class="btn" data-a="delr">Supprimer cette pièce</button></div>
   </div></div>${fab("r:"+r.id)}`;
   pulse=null;
 }
@@ -865,9 +865,11 @@ function initInk(c,k,src){
   const x=c.getContext("2d");x.scale(dpr,dpr);x.lineCap=x.lineJoin="round";
   if(c._ov)c._ov.remove();const ov=document.createElement("canvas");ov.className="ovl";ov.width=c.width;ov.height=c.height;ov.style.width=w+"px";ov.style.height=h+"px";ov.style.left=c.offsetLeft+"px";ov.style.top=c.offsetTop+"px";c.after(ov);c._ov=ov;
   const o=ov.getContext("2d");o.scale(dpr,dpr);o.lineCap=o.lineJoin="round";
-  let pts=null,dirty=false,hold=null,straight=false;const hist=[];
+  let pts=null,dirty=false,hold=null,straight=false,spill=null;const hist=[];
   c._clear=()=>{x.clearRect(0,0,w,h);dirty=true;hist.length=0;if(c.dataset.strip)persist(k,c.toDataURL("image/png"))};
   c._clearRegion=(a,b2,c2,d2)=>{try{hist.push(x.getImageData(0,0,c.width,c.height))}catch(e){}x.clearRect(a*w,b2*h,(c2-a)*w,(d2-b2)*h);return persist(k,c.toDataURL("image/png"))};
+  c._extStart=cp=>{const r=c.getBoundingClientRect();lastInk=c;hist.push(x.getImageData(0,0,c.width,c.height));if(hist.length>20)hist.shift();pts=cp.map(q=>({x:q.x-r.left,y:q.y-r.top,p:q.p}));straight=false;clearTimeout(hold);drawLive()};
+  c._extMove=e=>mv(e);c._extEnd=()=>end();
   c._undo=()=>{if(!hist.length){toast("Rien à annuler");return}x.putImageData(hist.pop(),0,0);if(c.dataset.strip)persist(k,c.toDataURL("image/png"))};
   const load=d=>{if(!d)return;const im=new Image();im.onload=()=>{if(c.dataset.nat)x.drawImage(im,0,0,im.width/dpr,im.height/dpr);else x.drawImage(im,0,0,w,h)};im.src=d};
   if(src!==undefined)load(src);else if(P.ink[k])idbDo("get",P.ink[k]).then(async d=>{if(!d&&P.inkUp&&P.inkUp[k]){const b=await ghBlob(inkPath(P,k));if(b){d=await blobURL(b);idbDo("put",d,P.ink[k])}}load(d)});
@@ -881,15 +883,19 @@ function initInk(c,k,src){
     c.setPointerCapture(e.pointerId);lastInk=c;hist.push(x.getImageData(0,0,c.width,c.height));if(hist.length>20)hist.shift();const r=c.getBoundingClientRect();
     pts=[{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pointerType==="pen"?e.pressure:.5}];straight=false;clearTimeout(hold)});
   c.addEventListener("pointermove",e=>{const ec=$("#ecur");if(inkTool==="er"&&!(e.pointerType==="touch"&&penSeen)){ec.style.width=ec.style.height=erSize+"px";ec.style.left=e.clientX+"px";ec.style.top=e.clientY+"px";ec.style.display="block"}else ec.style.display="none";
+    if(spill){spill._extMove(e);return}
     if(!pts||(e.pointerType==="touch"&&penSeen))return;const r=c.getBoundingClientRect();
+    if(k.startsWith("r:")&&inkTool!=="er"&&(e.clientY<r.top-3||e.clientY>r.bottom+3)){const lc=document.querySelector(".linkc");if(lc&&lc._extStart){const cp=pts.map(q=>({x:q.x+r.left,y:q.y+r.top,p:q.p}));clearTimeout(hold);pts=null;straight=false;o.clearRect(0,0,w,h);spill=lc;lc._extStart(cp);lc._extMove(e);return}}
+    mv(e)});
+  const mv=e=>{const r=c.getBoundingClientRect();
     for(const ev of(e.getCoalescedEvents?e.getCoalescedEvents():[e])){const q={x:ev.clientX-r.left,y:ev.clientY-r.top,p:ev.pointerType==="pen"?ev.pressure:.5},l=pts[pts.length-1];
       if(inkTool==="er"){x.save();x.globalCompositeOperation="destination-out";x.lineWidth=erSize;x.beginPath();x.moveTo(l.x,l.y);x.lineTo(q.x,q.y);x.stroke();x.restore();pts.push(q);dirty=true;continue}
       if(Math.hypot(q.x-l.x,q.y-l.y)>2.5){pts.push(q);if(!straight){clearTimeout(hold);hold=setTimeout(()=>{if(pts&&pts.length>6){straight=true;drawLive()}},550)}}}
-    if(inkTool!=="er"){drawLive();dirty=true}});
+    if(inkTool!=="er"){drawLive();dirty=true}};
   const end=()=>{clearTimeout(hold);if(!pts)return;if(inkTool!=="er"&&pts.length===1){const q=pts[0];o.clearRect(0,0,w,h);ov.style.opacity=inkTool==="hl"?.4:1;o.fillStyle=inkTool==="hl"?hlColor:penColor;o.beginPath();o.arc(q.x,q.y,inkTool==="hl"?9:Math.max(1.3,[0,1.1,2.1,3.6][penSize]*.9),0,7);o.fill();dirty=true}
     if(inkTool!=="er"){x.save();x.globalAlpha=inkTool==="hl"?.4:1;x.setTransform(1,0,0,1,0,0);x.drawImage(ov,0,0);x.restore();o.clearRect(0,0,w,h)}
     pts=null;straight=false;if(dirty&&c.dataset.strip){dirty=false;persist(k,c.toDataURL("image/png"))}if(k.startsWith("r:")){activeRow=k.slice(2);magPlace()}};
-  c.addEventListener("pointerup",()=>{end();$("#ecur").style.display="none"});c.addEventListener("pointerleave",()=>{$("#ecur").style.display="none"});c.addEventListener("pointercancel",()=>{clearTimeout(hold);pts=null;o.clearRect(0,0,w,h)});
+  c.addEventListener("pointerup",()=>{if(spill){const sp=spill;spill=null;sp._extEnd();return}end();$("#ecur").style.display="none"});c.addEventListener("pointerleave",()=>{$("#ecur").style.display="none"});c.addEventListener("pointercancel",()=>{clearTimeout(hold);pts=null;o.clearRect(0,0,w,h)});
 }
 function composeInk(d,k,p){return new Promise(res=>{const im=new Image();im.onload=()=>{const o=document.createElement("canvas");o.width=im.width;o.height=im.height;const x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,o.width,o.height);
   if(k.startsWith("r:")){const W=o.width,H=o.height*GT,sc=W/1100,r=p.rooms.find(q=>"r:"+q.id===k)||{};x.strokeStyle="#c8c8d0";x.lineWidth=2;x.fillStyle="#8a8a92";x.font=(13*sc)+"px sans-serif";
@@ -915,7 +921,7 @@ $("#padNo").addEventListener("click",()=>{$("#pad").classList.remove("show");pad
 $("#padOk").addEventListener("click",async()=>{const k=padK;$("#pad").classList.remove("show");if(!k)return;P.kt=P.kt||{};const tx=$("#padTx").value.trim();if(tx)P.kt[k]=tx;else delete P.kt[k];await persist(k,$("#padC").toDataURL("image/png"));toast("Note enregistrée");if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()});
 new MutationObserver(()=>app.querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(async b=>{if(!b&&au.dataset.rp){b=await ghBlob(au.dataset.rp);if(b)idbDo("put",b,au.dataset.aud)}if(b)au.src=URL.createObjectURL(b);else{const s=document.createElement("span");s.className="lbl";s.textContent=au.dataset.up?"(enregistrée sur un autre appareil)":"(audio introuvable)";au.replaceWith(s)}})})).observe(app,{childList:true,subtree:true});
 new MutationObserver(()=>app.querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(async d=>{if(!d&&im.dataset.rp){const b=await ghBlob(im.dataset.rp);if(b){d=await blobURL(b);idbDo("put",d,im.dataset.inkimg)}}if(d)im.src=d})})).observe(app,{childList:true,subtree:true});
-function render(){applyDev();({home,fiche,q:questions,m:mesures,s:check,reg:settings})[view]()}
+function render(){const od=[...app.querySelectorAll("details[open]>summary")].map(x=>x.textContent.replace(/\(\d+\)/,""));applyDev();({home,fiche,q:questions,m:mesures,s:check,reg:settings})[view]();if(od.length)app.querySelectorAll("details>summary").forEach(x=>{if(od.includes(x.textContent.replace(/\(\d+\)/,"")))x.parentElement.open=true})}
 
 app.addEventListener("click",e=>{
   const b=e.target.closest("button,input[type=checkbox],img[data-pad]");if(!b)return;
@@ -973,6 +979,7 @@ app.addEventListener("click",e=>{
   const g=b.closest(".seg");
   if(g){const r=P.rooms[room],v=b.dataset.val;if(g.dataset.g==="lvl"&&v==="__autre"){r.lvl="";lvlAsk=true;save();mesures();const i=$("#lv");if(i)i.focus();return}if(g.dataset.g==="lvl"){lvlAsk=false;setTimeout(()=>askCeil(P.rooms[room]),0)}if(g.dataset.g==="name"){if(v==="__autre"){r.name="";save();mesures();const i=$("#rn");i.focus();return}r.name=v==="Chambre"?nextCh(r):v}else r[g.dataset.g]=v;save();mesures();return}
   if(b.dataset.k){key(b.dataset.k);const nb=app.querySelector(`.kp [data-k="${CSS.escape(b.dataset.k)}"]`);if(nb){nb.classList.add("hit");setTimeout(()=>nb.classList.remove("hit"),160)}return}
+  if(b.dataset.a==="clrr"){const r=P.rooms[room];ask("Effacer le contenu de « "+(r.name||"sans nom")+" » ?","Les dimensions, le plancher, le descriptif, les fenêtres, les garde-robes et les notes de la pièce seront effacés. La pièce, son niveau et son logement restent.","Effacer").then(async ok=>{if(!ok)return;Object.assign(r,{lf:"",li:"",wf:"",wi:"",raw:"",desc:"",floor:"",floorTxt:"",irr:0,ft:0,gr:0});["r:"+r.id,"rn:"+r.id].forEach(k=>{delete P.ink[k];if(P.aud)delete P.aud[k];if(P.kt)delete P.kt[k]});cur="lf";save();mesures();toast("Contenu effacé")});return}
   if(b.dataset.a==="delr"){const r=P.rooms[room];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(room,1);room=Math.max(0,room-1);save();P.rooms.length?mesures():go("fiche")});return}
   if(b.dataset.na){P.na[b.dataset.na]=1;save();check();return}
   if(b.dataset.cf){P.ok[b.dataset.cf]=1;save();check();return}
@@ -1039,7 +1046,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="2.6";
+const APPV="2.7";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
