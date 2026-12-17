@@ -16,6 +16,26 @@
 @font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(montserrat-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:600 700;font-display:swap;src:url(montserrat-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(montserrat-latin-800-normal.woff2) format("woff2")}
+
+html[data-dev=cell] #secnav button{font-size:12px!important;line-height:1.2;padding:4px 2px!important;min-height:44px!important}
+html[data-dev=cell] .sgr .cg.lv{gap:2px}html[data-dev=cell] .sgr .cg.lv button{font-size:10px;border-radius:7px;border-width:1px}
+html[data-dev=cell] .addrow button{font-size:15px!important}
+/* ---- cellulaire ---- */
+html[data-dev=cell] .inkpal{padding:5px;gap:4px;flex-wrap:nowrap;max-width:calc(100vw - 80px);overflow-x:auto}
+html[data-dev=cell] .inkpal .tl{flex-wrap:nowrap;gap:4px}
+html[data-dev=cell] .inkpal .ic.tb{width:44px;height:44px}html[data-dev=cell] .inkpal .ic.tb svg{width:22px;height:22px}
+html[data-dev=cell] .inkpal .grip{width:22px;height:44px;font-size:16px}
+html[data-dev=cell] .inkpal .sw2{width:26px;height:26px;flex:none}html[data-dev=cell] .inkpal .ic.sz{width:36px;height:36px;flex:none}
+html[data-dev=cell] .sgr .cg.ft button{min-width:44px;height:26px;font-size:11px}
+html[data-dev=cell] .sgr .ri button,html[data-dev=cell] .sgr .ri .mic{width:26px;height:26px;min-height:26px}
+.rotate{display:none}
+@media (orientation:portrait){html[data-dev=cell] .rotate{display:flex;gap:10px;align-items:center;background:#fff6bf;border:1.5px solid #e0c200;padding:8px 10px;margin:0 0 8px;font-size:13px;font-weight:700}}
+@media (max-height:500px){
+ header{position:relative!important;padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:4px}
+ .mode{position:relative!important;top:0!important;margin-top:-8px;padding:4px 0}.mode button{min-height:34px!important;font-size:13px!important}
+ .sample{display:none}
+ .strip{height:190px}
+}
 </style>
 <style>
 /* VOICE: outil de chantier, rapide, sans décor. IDEA: la planchette à pince du photographe, une fiche par maison.
@@ -610,7 +630,7 @@ const palStyle=()=>{const q=D.palPos;if(!q)return"";const x=Math.max(0,Math.min(
   const end=()=>{if(!drag)return;if(drag.x!==undefined){D.palPos={x:drag.x,y:drag.y};store()}drag=null};
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
 function inkLines(){
-  app.innerHTML=modeBar()+`<p class="sample" style="margin:0 0 4px">Touche le niveau, écris pièce, pi · po × pi · po et plancher. Descriptif et note en bas (FT fenêtre, GR garde-robe). Outils en bas à gauche. <button class="btn" data-mode="lines" style="min-height:34px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
+  app.innerHTML=modeBar()+`<div class="rotate"><span style="font-size:22px">📱↻</span><span>Tourne ton cellulaire à l’horizontale pour écrire au doigt : les cases seront aussi larges que sur l’iPad.</span></div><p class="sample" style="margin:0 0 4px">Touche le niveau, écris pièce, pi · po × pi · po et plancher. Descriptif et note en bas (FT fenêtre, GR garde-robe). Outils en bas à gauche. <button class="btn" data-mode="lines" style="min-height:34px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
   ${P.rooms.map((r,i)=>`${udiv(r,i)}<div class="ir">${rowHead(r,i)}<div class="iw"><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${sgrid(r,i)}</div>${audList("r:"+r.id)}</div>`).join("")}
   <div class="addrow"><button class="btn k" data-addline>+ Ligne</button><button class="btn" data-addunit>+ Nouveau logement</button></div><div style="height:90px"></div><div class="inkpal" style="${palStyle()}"><button class="grip" aria-label="Glisser les outils (toucher 2 fois : remettre en bas)">⋮⋮</button><span class="tl">${toolPart()}</span></div>${fab("s:m")}`;
   app.querySelectorAll("canvas[data-strip]").forEach(c=>initInk(c,c.dataset.strip));
@@ -916,7 +936,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="2.3";
+const APPV="2.4";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
