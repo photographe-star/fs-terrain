@@ -106,6 +106,18 @@ html[data-dev=cell] .sgr .cg.ft button{min-width:62px;font-size:10.5px}
 .inkpal.magd .grip{color:#1d63d8}
 .inkpal .ic.lk[aria-pressed="true"]{background:#1d63d8;color:#fff}
 html[data-dev=cell] .flt .fhide{width:32px!important;height:32px!important}
+
+/* v2.8 */
+.addrow .btn{min-height:84px!important;font-size:19px}
+.addrow .btn[data-addunit]{border:2px solid #c62828;color:#c62828;background:var(--bg)}
+.rm.addp{background:var(--ink);color:var(--bg)}.rm.addp span{color:inherit;opacity:.75}
+.rm.addl{border-color:#c62828;color:#c62828}
+.rooms .rm{position:relative;touch-action:pan-y}
+.rm .rmact{display:none}
+.rm.sw .rmact{display:flex;position:absolute;inset:0;gap:4px;padding:4px;background:var(--bg)}
+.rm.sw .rmact span{flex:1;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:#6b6b73;border-radius:6px}
+.rm.sw .rmact span[data-a2="del"]{background:var(--red)}
+.sgr .cg.ft{grid-template-columns:repeat(3,auto)}
 </style>
 <style>
 /* VOICE: outil de chantier, rapide, sans décor. IDEA: la planchette à pince du photographe, une fiche par maison.
@@ -630,6 +642,13 @@ function rerender(id,popO){
 }
 const fmt=r=>{const d=(f,i)=>f===""?"—":`${+f}′${i!==""&&+i?` ${+i}″`:""}`;return`${d(r.lf,r.li)} × ${d(r.wf,r.wi)}`};
 const area=r=>r.lf===""||r.wf===""?0:((+r.lf)+(+(r.li||0))/12)*((+r.wf)+(+(r.wi||0))/12);
+function clrRoom(i){const r=P.rooms[i];ask("Effacer le contenu de « "+(r.name||"sans nom")+" » ?","Les dimensions, le plancher, le descriptif, les fenêtres, les garde-robes et les notes de la pièce seront effacés. La pièce, son niveau et son logement restent.","Effacer").then(ok=>{if(!ok)return;Object.assign(r,{lf:"",li:"",wf:"",wi:"",raw:"",desc:"",floor:"",floorTxt:"",irr:0,ft:0,gr:0});["r:"+r.id,"rn:"+r.id].forEach(k=>{delete P.ink[k];if(P.aud)delete P.aud[k];if(P.kt)delete P.kt[k]});room=i;cur="lf";save();mesures();toast("Contenu effacé")})}
+function delRoom(i){const r=P.rooms[i];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(i,1);room=Math.max(0,Math.min(room,P.rooms.length-1));save();mesures()})}
+(function(){let sx=null,sy=0,el=null;
+  document.addEventListener("pointerdown",e=>{const b=e.target.closest(".rooms .rm[data-r]:not(.addp)");document.querySelectorAll(".rm.sw").forEach(x=>{if(x!==b)x.classList.remove("sw")});if(!b||e.target.closest("[data-a2]"))return;sx=e.clientX;sy=e.clientY;el=b});
+  document.addEventListener("pointerup",e=>{if(!el)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){el.classList.add("sw");el._swiped=Date.now()}el=null});
+  document.addEventListener("click",e=>{const a=e.target.closest("[data-a2]");if(a){e.stopPropagation();e.preventDefault();a.closest(".rm").classList.remove("sw");(a.dataset.a2==="clr"?clrRoom:delRoom)(+a.dataset.i);return}
+    const r=e.target.closest(".rm.sw,.rm");if(r&&r._swiped&&Date.now()-r._swiped<400){e.stopPropagation();e.preventDefault()}},true)})();
 function newRoom(){
   const used=P.rooms.map(r=>r.name),last=P.rooms[P.rooms.length-1];
   let nm=D.mode==="ink"?"Ligne "+(P.rooms.length+1):(ROOMS.find(n=>!used.includes(n)||n==="Chambre")||"Pièce");
@@ -663,15 +682,15 @@ const ICO={pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><pa
 const rowTools=(k,i)=>`<div class="rt"><span class="tl">${toolPart()}</span><span class="sp"></span>${micBtn(k)}<button class="ic" data-iclr="${k}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="ic dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>`;
 const GT=.55,GC=[0,.12,.38,.74,1],GD=[.38,.47,.54,.58,.67,.74];
 const tagTxt=r=>[r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":"",r.irr?"irrégulière":""].filter(Boolean).join(" · ");
-const tagBtns=(i,r,cls)=>`${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} FT</button>`).join("")}${[1,2].map(n=>`<button data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} GR</button>`).join("")}${cls?`<button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrégulière</button>`:""}`;
+const tagBtns=(i,r,cls)=>`${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} FT</button>`).join("")}${[1,2,3].map(n=>`<button data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} GR</button>`).join("")}${cls?`<button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrégulière</button>`:""}`;
 const pc=f=>(f*100)+"%";
 function sgrid(r,i){const T=pc(GT);
   return`<div class="sgr">${[GC[1],GC[2],GC[3]].map(f=>`<div class="vl" style="left:${pc(f)};height:${T}"></div>`).join("")}${[GD[1],GD[2],GD[3],GD[4]].map(f=>`<div class="vl d" style="left:${pc(f)};height:${T}"></div>`).join("")}<div class="hl" style="top:${T}"></div><div class="vl" style="left:35%;top:${T};bottom:0"></div>
   <span class="lb" style="left:0;top:0">Niveau</span><span class="lb" style="left:${pc(GC[1])};top:0">Pièce</span><span class="lb" style="left:${pc(GD[0])};top:0">pi</span><span class="lb" style="left:${pc(GD[1])};top:0">po</span><span class="xx" style="left:${pc((GD[2]+GD[3])/2)};top:${pc(GT/2)}">×</span><span class="lb" style="left:${pc(GD[3])};top:0">pi</span><span class="lb" style="left:${pc(GD[4])};top:0">po</span><span class="lb" style="left:${pc(GC[3])};top:0">Plancher</span>
   <span class="lb" style="left:0;top:${T}">Descriptif :</span><span class="lb" style="left:35%;top:${T}">Note :</span>
   ${r.lvlHand?`<div class="cg lvh" style="left:calc(${pc(GC[1])} - 36px);bottom:calc(${pc(1-GT)} + 4px)"><button data-lvlc="__hand" data-ri="${i}" aria-pressed="true" aria-label="Revenir aux choix de niveau">✎</button></div>`:`<div class="cg lv" style="left:4px;top:18px;bottom:calc(${pc(1-GT)} + 4px);width:calc(${pc(GC[1])} - 8px)">${LVL.map(n=>`<button data-lvlc="${esc(n)}" data-ri="${i}" aria-pressed="${r.lvl===n}">${LVLL[n].replace("1 · RDC","1")}</button>`).join("")}<button data-lvlc="__hand" data-ri="${i}" aria-pressed="false" aria-label="Écrire le niveau à la main">✎</button></div>`}
-  <div class="cg irr" style="left:${pc(GC[3])};top:calc(${T} - 34px)"><button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrég.</button></div>
-  <div class="cg ft" style="right:6px;top:${T};bottom:0">${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} Fenêtre${n>1?"s":""}</button>`).join("")}${[1,2].map(n=>`<button class="gr" data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} Garde-<br>robe${n>1?"s":""}</button>`).join("")}</div>
+  <div class="cg irr" style="left:${pc(GC[3])};top:calc(${T} - 29px)"><button data-tag="irr" data-ri="${i}" aria-pressed="${!!r.irr}">Irrég.</button></div>
+  <div class="cg ft" style="right:6px;top:${T};bottom:0">${[1,2,3].map(n=>`<button data-tag="ft" data-n="${n}" data-ri="${i}" aria-pressed="${r.ft==n}">${n} Fenêtre${n>1?"s":""}</button>`).join("")}${[1,2,3].map(n=>`<button class="gr" data-tag="gr" data-n="${n}" data-ri="${i}" aria-pressed="${r.gr==n}">${n} Garde-<br>robe${n>1?"s":""}</button>`).join("")}</div>
   <div class="ri" style="right:6px;top:4px"><button data-iclr="r:${r.id}" aria-label="Effacer l’écriture de la ligne">${ICO.clear}</button><button class="dg" data-lx="${i}" aria-label="Supprimer la pièce">${ICO.del}</button></div>
   ${r.ft||r.gr?`<span class="nt" style="left:calc(35% + 8px);bottom:6px">${esc([r.ft?r.ft+" FT":"",r.gr?r.gr+" GR":""].filter(Boolean).join(", "))}</span>`:""}</div>`}
 const ck=r=>(r.unit||"")+"|"+(r.lvl||"");
@@ -712,7 +731,7 @@ const fltPos=k=>{const q=FL(k);if(q.x==null)return"";const x=Math.max(0,Math.min
 const curToolIco=()=>{const t=document.createElement("div");t.innerHTML=toolPart();const b=t.querySelector(`[data-tool="${inkTool}"]`);return b?b.innerHTML:""};
 const stackBtn=(k,front,cls)=>`<button class="stack ${cls||""}" aria-label="Ouvrir le menu (glisser pour déplacer)"><i></i><i></i><i>${front}</i></button>`;
 const fltCtl=k=>`<span class="fctl"><button class="grip" aria-label="Glisser pour déplacer (toucher 2 fois : remettre à sa place)">⋮⋮</button><button class="fhide" aria-label="Regrouper">–</button></span>`;
-(function(){let drag=null,lastTap=0;
+(function(){let drag=null,lastTap=0,tapT=null;
   const setOpen=(el,k,o)=>{FL(k).open=o;el.classList.toggle("closed",!o);store();if(o)requestAnimationFrame(()=>fitIn(el,k))};
   document.addEventListener("pointerdown",e=>{const h=e.target.closest(".flt .grip,.flt .stack");if(!h)return;e.preventDefault();const el=h.closest(".flt"),r=el.getBoundingClientRect();
     if(el.classList.contains("magd")){el.classList.remove("magd");el.style.position="";el.style.left=r.left+"px";el.style.top=r.top+"px"}drag={el,k:el.dataset.fk,h,sx:e.clientX,sy:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};h.setPointerCapture&&h.setPointerCapture(e.pointerId)});
@@ -722,7 +741,7 @@ const fltCtl=k=>`<span class="fctl"><button class="grip" aria-label="Glisser pou
   const end=()=>{if(!drag)return;const d=drag;drag=null;const q=FL(d.k);
     if(d.moved){q.x=d.x;q.y=d.y;if(d.k==="pal"){const hit=magHit(d.el);q.mag=!!hit;if(hit)activeRow=hit;store();magPlace();if(hit)toast("🧲 Outils collés sous la ligne")}else store();return}
     if(d.h.classList.contains("stack")){setOpen(d.el,d.k,true);return}
-    const now=Date.now();if(now-lastTap<350){q.x=q.y=null;store();d.el.style.left=d.el.style.top=d.el.style.right=d.el.style.bottom="";lastTap=0}else lastTap=now};
+    const now=Date.now();if(now-lastTap<350){clearTimeout(tapT);q.x=q.y=null;q.mag=false;store();d.el.classList.remove("magd");d.el.style.position="";d.el.style.left=d.el.style.top=d.el.style.right=d.el.style.bottom="";lastTap=0;magPlace()}else{lastTap=now;tapT=setTimeout(()=>{if(lastTap===now)setOpen(d.el,d.k,false)},360)}};
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
   document.addEventListener("click",e=>{const b=e.target.closest(".flt .fhide");if(!b)return;const el=b.closest(".flt");setOpen(el,el.dataset.fk,false)},true)})();
 function inkLines(){
@@ -748,14 +767,14 @@ const dimEditor=(r,attr)=>{const bx=(k,v,ph,lbl)=>`<button class="bx ${cur===k?"
    <div class="area">${a?`${fmt(r)} · ${a.toFixed(0)} pi²`:"Ordre : pieds, pouces, pieds, pouces. Toujours 2 chiffres pour les pieds (0 7 = 7′)."}</div>
    <div class="kp">${["1","2","3","⌫","4","5","6","C","7","8","9"].map(k=>`<button class="${/\d/.test(k)?"":"f"}" ${attr}="${k}">${k==="⌫"?"⌫ Corriger":k==="C"?"Effacer":k}</button>`).join("")}<button class="f" ${attr}="nextbox" style="grid-row:span 2">Case suivante →</button><button class="f" ${attr}="prev">← Case préc.</button><button ${attr}="0">0</button><button class="f" style="visibility:hidden" tabindex="-1"></button></div>`};
 function mesures(){
-  if(!P.rooms.length)newRoom();
   head(P.addr,"Mesures des pièces");
   if(!D.mode)D.mode="ink";
   if(D.mode==="lines")return lines();
   if(D.mode==="ink")return inkLines();
+  if(!P.rooms.length){app.innerHTML=modeBar()+`<div class="ms"><div class="rooms"><button class="rm addp" data-r="new"><b>+ Pièce</b><span>Ajouter</span></button><button class="rm addl" data-addunit><b>+ Logement</b><span>Nouveau</span></button></div><div class="ed"><p class="sample">Aucune pièce pour l’instant. Touche « + Pièce » pour commencer.</p></div></div>${fab("s:m")}`;return}
   room=Math.min(room,P.rooms.length-1);const r=P.rooms[room];
   const lvlOther=r.lvl&&!LVL.includes(r.lvl),nmOther=!!r.name&&!ROOMS.includes(r.name)&&!/^Chambre \d/.test(r.name);
-  app.innerHTML=modeBar()+`<div class="ms"><div class="rooms">${P.rooms.map((x,i)=>`<button class="rm ${i===room?"cur":""} ${roomOk(x)?"":"bad"}" data-r="${i}"><b>${esc((x.lvl?x.lvl+" · ":"")+(x.name||"Sans nom"))}</b><span>${esc(roomTxt(x))}</span></button>`).join("")}<button class="rm" data-r="new"><b>+ Pièce</b><span>Ajouter</span></button><button class="rm" data-addunit><b>+ Logement</b><span>Nouveau</span></button></div>
+  app.innerHTML=modeBar()+`<div class="ms"><div class="rooms">${P.rooms.map((x,i)=>`<button class="rm ${i===room?"cur":""} ${roomOk(x)?"":"bad"}" data-r="${i}"><b>${esc((x.lvl?x.lvl+" · ":"")+(x.name||"Sans nom"))}</b><span>${esc(roomTxt(x))}</span><span class="rmact"><span data-a2="clr" data-i="${i}">Effacer</span><span data-a2="del" data-i="${i}">Supprimer</span></span></button>`).join("")}<button class="rm addp" data-r="new"><b>+ Pièce</b><span>Ajouter</span></button><button class="rm addl" data-addunit><b>+ Logement</b><span>Nouveau</span></button></div>
   <div class="ed">
    ${rowHead(r,room)}
    <label class="l">1 · Étage</label><div class="seg" data-g="lvl">${LVL.map(n=>`<button aria-pressed="${r.lvl===n}" data-val="${esc(n)}">${LVLL[n]}</button>`).join("")}<button data-val="__autre" aria-pressed="${lvlOther}">Autre…</button></div>
@@ -851,7 +870,7 @@ function toolPart(){const dot=d=>`<span class="dot" style="width:${d}px;height:$
   const penI=`<svg viewBox="0 0 24 24" style="stroke:currentColor"><path d="M5 19l1.2-4.2L16.5 4.5l3 3L9.2 17.8z" fill="none"/><path d="M5 19l1.2-4.2 3 3z" fill="${penColor}" stroke="${penColor}"/></svg>`;
   const hlI=`<svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="7" height="12" rx="1.5" transform="rotate(35 12.5 8.5)" fill="${hlColor}" stroke="#333" stroke-width="1.4"/><path d="M6.5 15.5l-2 3.5h5l1-1.5" fill="${hlColor}" stroke="#333" stroke-width="1.4"/><path d="M3 21.5h11" stroke="${hlColor}" stroke-width="3"/></svg>`;
   const cols=t=>PCOL.map(c=>`<button class="sw2" data-${t}="${c}" aria-pressed="${(t==="pcol"?penColor:hlColor)===c}" style="background:${c}" aria-label="Couleur"></button>`).join("");
-  return`<button class="ic tb" data-tool="pen" aria-pressed="${inkTool==="pen"}" aria-label="Crayon">${penI}</button>${toolOpen==="pen"?[1,2,3].map(n=>`<button class="ic sz" data-psz="${n}" aria-pressed="${penSize===n}" aria-label="Taille ${n}">${dot(n*3)}</button>`).join("")+cols("pcol"):""}<button class="ic tb" data-tool="hl" aria-pressed="${inkTool==="hl"}" aria-label="Surligneur">${hlI}</button>${toolOpen==="hl"?cols("hcol"):""}<button class="ic tb" data-tool="er" aria-pressed="${inkTool==="er"}" aria-label="Gomme">${ICO2.er}</button>${toolOpen==="er"?[[12,6],[28,11],[60,17]].map(([z,d])=>`<button class="ic sz" data-esz="${z}" aria-pressed="${erSize===z}" aria-label="Gomme ${z}"><span class="dot" style="width:${d}px;height:${d}px"></span></button>`).join(""):""}<button class="ic tb" data-undo aria-label="Annuler le dernier trait">${ICO.undo}</button>${D.mode==="ink"&&view==="m"&&!document.querySelector("#pad.show")?`<button class="ic tb lk" data-linkm aria-pressed="${linkMode}" aria-label="Trait libre entre les lignes"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3v18M7 16l5 5 5-5M7 8l5-5 5 5"/></svg></button>`:""}`}
+  return`<button class="ic tb" data-tool="pen" aria-pressed="${inkTool==="pen"}" aria-label="Crayon">${penI}</button>${toolOpen==="pen"?[1,2,3].map(n=>`<button class="ic sz" data-psz="${n}" aria-pressed="${penSize===n}" aria-label="Taille ${n}">${dot(n*3)}</button>`).join("")+cols("pcol"):""}<button class="ic tb" data-tool="hl" aria-pressed="${inkTool==="hl"}" aria-label="Surligneur">${hlI}</button>${toolOpen==="hl"?cols("hcol"):""}<button class="ic tb" data-tool="er" aria-pressed="${inkTool==="er"}" aria-label="Gomme">${ICO2.er}</button>${toolOpen==="er"?[[12,6],[28,11],[60,17]].map(([z,d])=>`<button class="ic sz" data-esz="${z}" aria-pressed="${erSize===z}" aria-label="Gomme ${z}"><span class="dot" style="width:${d}px;height:${d}px"></span></button>`).join(""):""}<button class="ic tb" data-undo aria-label="Annuler le dernier trait">${ICO.undo}</button>`}
 const refreshTools=()=>{document.querySelectorAll(".tl").forEach(e=>e.innerHTML=toolPart());document.querySelectorAll(".inkpal .cti").forEach(e=>e.innerHTML=curToolIco())};
 let linkMode=false,activeRow=null;
 function toolClick(b){if(b.hasAttribute("data-linkm")){linkMode=!linkMode;const w=document.querySelector(".inkwrap");if(w)w.classList.toggle("linking",linkMode);refreshTools();toast(linkMode?"Trait libre : écris par-dessus les lignes":"Trait libre fermé");return}if(b.dataset.tool){const t=b.dataset.tool;if(inkTool===t)toolOpen=toolOpen===t?null:t;else{inkTool=t;toolOpen=null}}
@@ -979,7 +998,9 @@ app.addEventListener("click",e=>{
   const g=b.closest(".seg");
   if(g){const r=P.rooms[room],v=b.dataset.val;if(g.dataset.g==="lvl"&&v==="__autre"){r.lvl="";lvlAsk=true;save();mesures();const i=$("#lv");if(i)i.focus();return}if(g.dataset.g==="lvl"){lvlAsk=false;setTimeout(()=>askCeil(P.rooms[room]),0)}if(g.dataset.g==="name"){if(v==="__autre"){r.name="";save();mesures();const i=$("#rn");i.focus();return}r.name=v==="Chambre"?nextCh(r):v}else r[g.dataset.g]=v;save();mesures();return}
   if(b.dataset.k){key(b.dataset.k);const nb=app.querySelector(`.kp [data-k="${CSS.escape(b.dataset.k)}"]`);if(nb){nb.classList.add("hit");setTimeout(()=>nb.classList.remove("hit"),160)}return}
-  if(b.dataset.a==="clrr"){const r=P.rooms[room];ask("Effacer le contenu de « "+(r.name||"sans nom")+" » ?","Les dimensions, le plancher, le descriptif, les fenêtres, les garde-robes et les notes de la pièce seront effacés. La pièce, son niveau et son logement restent.","Effacer").then(async ok=>{if(!ok)return;Object.assign(r,{lf:"",li:"",wf:"",wi:"",raw:"",desc:"",floor:"",floorTxt:"",irr:0,ft:0,gr:0});["r:"+r.id,"rn:"+r.id].forEach(k=>{delete P.ink[k];if(P.aud)delete P.aud[k];if(P.kt)delete P.kt[k]});cur="lf";save();mesures();toast("Contenu effacé")});return}
+  if(b.dataset.a==="clrr"){clrRoom(room);return}
+  if(b.dataset.a==="delr"){delRoom(room);return}
+  if(false){const r=P.rooms[room];ask("Effacer le contenu de « "+(r.name||"sans nom")+" » ?","Les dimensions, le plancher, le descriptif, les fenêtres, les garde-robes et les notes de la pièce seront effacés. La pièce, son niveau et son logement restent.","Effacer").then(async ok=>{if(!ok)return;Object.assign(r,{lf:"",li:"",wf:"",wi:"",raw:"",desc:"",floor:"",floorTxt:"",irr:0,ft:0,gr:0});["r:"+r.id,"rn:"+r.id].forEach(k=>{delete P.ink[k];if(P.aud)delete P.aud[k];if(P.kt)delete P.kt[k]});cur="lf";save();mesures();toast("Contenu effacé")});return}
   if(b.dataset.a==="delr"){const r=P.rooms[room];ask("Supprimer la pièce « "+(r.name||"sans nom")+" » ?","Ses mesures, notes vocales et écritures seront effacées.","Supprimer").then(ok=>{if(!ok)return;P.rooms.splice(room,1);room=Math.max(0,room-1);save();P.rooms.length?mesures():go("fiche")});return}
   if(b.dataset.na){P.na[b.dataset.na]=1;save();check();return}
   if(b.dataset.cf){P.ok[b.dataset.cf]=1;save();check();return}
@@ -1046,7 +1067,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="2.7";
+const APPV="2.8";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
