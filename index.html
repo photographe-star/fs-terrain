@@ -123,7 +123,8 @@ html[data-dev=cell] .flt .fhide{width:32px!important;height:32px!important}
 
 /* v3.0 */
 .fld.autre .txw{position:relative;flex:1;min-width:0;display:block}
-.fld.autre input{width:100%;height:38px;min-height:38px;padding:4px 34px 4px 10px;font-size:15px}
+.fld.autre input{width:100%;height:38px;min-height:38px;padding:4px 112px 4px 10px;font-size:15px}
+.fld.autre .txok{position:absolute;right:46px;top:50%;transform:translateY(-50%);height:30px;min-width:56px;border-radius:15px;border:0;background:#1f9d55;color:#fff;font-size:14px;font-weight:800;padding:0 12px}
 .fld.autre .txx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:#e4e4e8;color:#333;font-size:13px;font-weight:800;padding:0;display:grid;place-items:center}
 .fld.autre .mic{width:36px!important;height:36px!important}
 .card .fld.autre{margin-top:6px}
@@ -635,7 +636,7 @@ function card(f){
   let body="";const naBtn=`<button class="opt naopt ${P.na[f.id]?"on pop":""}" data-a="na" aria-pressed="${!!P.na[f.id]}"><span class="box">${CK}</span><span>Ne s’applique pas</span></button>`;
   if(f.c)body=`<div class="cnt">${f.c.map(c=>{const k=f.id+"|"+c;return`<div class="cn"><span>${esc(c)}</span><span class="step"><button data-cn="${esc(k)}" data-d="-1" aria-label="Moins ${esc(c)}">−</button><output>${P.cnt[k]||0}</output><button data-cn="${esc(k)}" data-d="1" aria-label="Plus ${esc(c)}">+</button></span></div>`}).join("")}</div>`;
   else if(f.n)body=`<div class="fld"><textarea data-nt rows="4" placeholder="Rénovations, années, particularités… (écris au crayon, l’iPad convertit)">${esc(P.notes||"")}</textarea></div>`;
-  else{const ord=freqOrder(f),nb=(PREF[f.id]||[]).length;body=`<div class="opts ${nb?"fq":""}">${ord.map((o,ix)=>{const on=sel.includes(o);return`<button class="opt ${nb?(ix<nb?"big":"sm"):""} ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}${naBtn}</div>${sel.includes("Autre")?`<div class="fld autre"><span class="txw"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}"><button class="txx" data-txx="${f.id}" aria-label="Effacer le texte">✕</button></span>${micBtn("q:"+f.id)}<button class="mic" data-pad="q:${f.id}" aria-label="Écrire à la main">${PEN}<span>Écrire</span></button></div>`:""}`}
+  else{const ord=freqOrder(f),nb=(PREF[f.id]||[]).length;body=`<div class="opts ${nb?"fq":""}">${ord.map((o,ix)=>{const on=sel.includes(o);return`<button class="opt ${nb?(ix<nb?"big":"sm"):""} ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}${naBtn}</div>${sel.includes("Autre")?`<div class="fld autre"><span class="txw"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}"><button class="txok" data-txok="${f.id}" aria-label="Terminer">OK</button><button class="txx" data-txx="${f.id}" aria-label="Effacer le texte">✕</button></span>${micBtn("q:"+f.id)}<button class="mic" data-pad="q:${f.id}" aria-label="Écrire à la main">${PEN}<span>Écrire</span></button></div>`:""}`}
   return`<div class="card s-${s} ${f.n||(f.o&&f.o.length>9)?"wide":""}" id="c-${f.id}" data-f="${f.id}"><div class="ch"><h3>${esc(f.t)}</h3>${pill}</div>${pre?`<p class="src">Info trouvée : ${esc(P.pre[f.id])}</p>`:""}${body}${f.o?"":`<div class="opts" style="margin-top:8px">${naBtn}</div>`}${pre?'<div class="acts"><button class="cf" data-a="ok">✓ Le proprio confirme</button></div>':""}${audList("q:"+f.id)}${inkThumb("q:"+f.id)}${P.kt&&P.kt["q:"+f.id]?`<div class="ktxt">${esc(P.kt["q:"+f.id])}</div>`:""}</div>`;
 }
 function questions(){freqCache=null;
@@ -1028,6 +1029,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.a==="fin"){P.fini=1;save();check();toast(navigator.onLine?"Envoi en cours…":"Hors ligne : la fiche partira au retour du réseau");sync();return}
   if(b.dataset.a==="delf"){const p=P;ask("Supprimer la fiche « "+(p.addr||"sans adresse")+" » ?","Elle disparaîtra de tous tes appareils. Une copie reste sur le serveur au besoin.","Supprimer").then(ok=>{if(!ok)return;setFlag(p,"del",1);toast("Fiche supprimée");go("home");sync()});return}
   if(b.dataset.a==="arch"){setFlag(P,"arch",P.arch?0:1);toast(P.arch?"Archivée":"Désarchivée");go("home");sync();return}
+  if(b.dataset.txok){const i=$("#c-"+b.dataset.txok+" [data-tx]");if(i){P.txt[b.dataset.txok]=i.value;save();i.blur()}return}
   if(b.dataset.txx){P.txt[b.dataset.txx]="";save();const i=$("#c-"+b.dataset.txx+" [data-tx]");if(i){i.value="";i.focus()}return}
   if(b.dataset.qn){qi+=+b.dataset.qn;questions();window.scrollTo(0,0);return}
   if(b.dataset.dv!==undefined){D.dev=b.dataset.dv||undefined;store();settings();return}
@@ -1058,7 +1060,7 @@ app.addEventListener("change",e=>{
   if(p){Object.assign(r,p);r.raw="";e.target.value=fmt(r)}else{r.lf=r.li=r.wf=r.wi="";r.raw=v}
   e.target.classList.toggle("bad",!hasDim(r)&&!hasAud(r));save();
 });
-app.addEventListener("keydown",e=>{if(e.target.id==="na"&&e.key==="Enter")$("#add").click()});
+app.addEventListener("keydown",e=>{if(e.target.id==="na"&&e.key==="Enter")$("#add").click();if(e.target.matches("[data-tx]")&&e.key==="Enter"){e.preventDefault();e.target.blur()}});
 document.addEventListener("keydown",e=>{if(view!=="m"||e.target.matches("input,textarea"))return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("⌫");else if(e.key==="x"||e.key==="*")key("×");else if(e.key==="Enter")key("next")});
 $("#back").addEventListener("click",()=>{if(view==="home"&&showArch){showArch=false;selMode=false;home();return}go(view==="fiche"||view==="reg"?"home":"fiche")});
 $("#setB").addEventListener("click",()=>go("reg"));
@@ -1087,7 +1089,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="3.2";
+const APPV="3.3";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
