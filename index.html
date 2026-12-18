@@ -454,7 +454,8 @@ html[data-dev=cell] .secnav button{min-height:44px;font-size:13px}html[data-dev=
 .ia{display:flex;gap:6px;margin-top:6px}.ia .btn{min-height:44px;font-size:14px}
 .inkw{position:relative;display:inline-block;margin-top:6px;margin-right:8px;vertical-align:top}
 .inkth{display:block;max-width:200px;max-height:64px;background:#fff;border:1.5px solid var(--blue);cursor:pointer}
-.inkx{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;border:0;background:#191919;color:#fff;font-size:12px;font-weight:800;padding:0;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.inkx{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#d32f2f;color:#fff;font-size:15px;font-weight:800;padding:0;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.inkth{min-width:110px;min-height:56px}
 .pad{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
 .pad.show{display:flex}
 .pad>div{background:var(--bg);width:min(100%,900px);padding:14px;position:relative}
@@ -1086,7 +1087,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="3.1";
+const APPV="3.2";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
