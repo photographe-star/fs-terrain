@@ -120,6 +120,13 @@ html[data-dev=cell] .flt .fhide{width:32px!important;height:32px!important}
 .rm.sw .rmact span{flex:1;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:#6b6b73;border-radius:6px}
 .rm.sw .rmact span[data-a2="del"]{background:var(--red)}
 .sgr .cg.ft{grid-template-columns:repeat(3,auto)}
+
+/* v3.0 */
+.fld.autre .txw{position:relative;flex:1;min-width:0;display:block}
+.fld.autre input{width:100%;height:38px;min-height:38px;padding:4px 34px 4px 10px;font-size:15px}
+.fld.autre .txx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:#e4e4e8;color:#333;font-size:13px;font-weight:800;padding:0;display:grid;place-items:center}
+.fld.autre .mic{width:36px!important;height:36px!important}
+.card .fld.autre{margin-top:6px}
 </style>
 <style>
 /* VOICE: outil de chantier, rapide, sans décor. IDEA: la planchette à pince du photographe, une fiche par maison.
@@ -557,12 +564,13 @@ function parseDims(s){s=(s||"").trim().toLowerCase();if(/^\d{4}$/.test(s))return
   return m?{lf:m[1],li:m[2]||"",wf:m[3],wi:m[4]||""}:null}
 function head(t,s){$("#hT").textContent=t;$("#hS").textContent=s;$("#back").classList.toggle("show",view!=="home");$("#home").classList.toggle("show",view!=="home"&&view!=="fiche");
   const nv=$("#secnav"),on=P&&["fiche","q","m","s"].includes(view);nv.hidden=!on;
-  if(on){const t2=tally(P),rOk=P.rooms.filter(roomOk).length,miss=t2.red+t2.blue+(P.rooms.length-rOk)+(P.rooms.some(r=>!blankRoom(r))?0:1);
+  if(on){const t2=tally(P),rOk=P.rooms.filter(roomOk).length,miss=t2.red+t2.blue+(P.rooms.some(r=>!blankRoom(r))?0:1);
     const dot=c=>`<i class="${c}"></i>`;
-    nv.innerHTML=[["q","Questions",dot(t2.red?"r":t2.blue?"b":"g")+(t2.green+t2.na)+"/"+F.length],["m","Mesures",dot(!P.rooms.length?"":rOk===P.rooms.length?"g":"r")+P.rooms.length+" pièce"+(P.rooms.length>1?"s":"")],["s","Vérifier",dot(P.fini&&!isDirty(P)?"g":miss?"r":"b")+(P.fini&&!isDirty(P)?"Envoyée":miss?miss+" manque"+(miss>1?"nt":""):"Prête")]].map(([v,l,x])=>`<button data-sv="${v}" ${view===v?'aria-current="page"':""}><span class="snl">${l}<span class="sdot"> ·</span></span><span class="snx">${x}</span></button>`).join("")}
+    nv.innerHTML=[["q","Questions",dot(t2.red?"r":t2.blue?"b":"g")+(t2.green+t2.na)+"/"+F.length],["m","Mesures",dot(P.rooms.some(r=>!blankRoom(r))?"g":"")+P.rooms.length+" pièce"+(P.rooms.length>1?"s":"")],["s","Vérifier",dot(P.fini&&!isDirty(P)?"g":miss?"r":"b")+(P.fini&&!isDirty(P)?"Envoyée":miss?miss+" manque"+(miss>1?"nt":""):"Prête")]].map(([v,l,x])=>`<button data-sv="${v}" ${view===v?'aria-current="page"':""}><span class="snl">${l}<span class="sdot"> ·</span></span><span class="snx">${x}</span></button>`).join("")}
   requestAnimationFrame(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px"))}
 function spot(el){if(!el)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{const y=el.getBoundingClientRect().top+window.scrollY-Math.max(window.innerHeight*0.3,(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--hh"))||120)+20);window.scrollTo({top:Math.max(0,y),behavior:"smooth"});el.classList.remove("glow");void el.offsetWidth;el.classList.add("glow");setTimeout(()=>el.classList.remove("glow"),3200)}))}
-function go(v){if(v==="home"&&view!=="home"){showArch=false;selMode=false;sel=new Set()}view=v;$("#sheet").classList.remove("show");render();window.scrollTo(0,0)}
+const scrollMem={};
+function go(v){if(P&&view!=="home")scrollMem[P.id+"|"+view]=scrollY;if(v==="home"&&view!=="home"){showArch=false;selMode=false;sel=new Set()}const back=P&&v!=="home"?scrollMem[P.id+"|"+v]:0;view=v;$("#sheet").classList.remove("show");render();window.scrollTo(0,back||0);if(back)requestAnimationFrame(()=>window.scrollTo(0,back))}
 
 let showArch=false,selMode=false,sel=new Set();
 const propRow=p=>{const t=tally(p),dirty=isDirty(p);return`<div class="sw" data-id="${esc(p.id)}"><div class="swa"><button class="sab" data-swarch="${esc(p.id)}">${p.arch?"Désarchiver":"Archiver"}</button></div><button class="prop ${sel.has(p.id)?"sel":""}" data-p="${esc(p.id)}">${selMode?`<span class="ck">${sel.has(p.id)?"✓":""}</span>`:""}<span class="a">${esc(p.addr)}</span><span class="go">›</span><span class="t">${esc(p.when||"Ajoutée sur place")}${p.dev&&p.dev!==DEV()?" · modifiée sur "+DEVN[p.dev]:""}</span><span class="chips">${p.fini?`<span class="chip c-g">Terminée ✓</span>`:""}${t.blue?`<span class="chip c-b">${t.blue} à valider</span>`:""}${t.red?`<span class="chip c-r">${t.red} à remplir</span>`:""}<span class="chip c-g">${t.green+t.na} faites</span><span class="chip c-m">${p.rooms.length} pièce${p.rooms.length>1?"s":""}</span>${dirty?`<span class="chip c-r">Pas envoyée</span>`:p.s?`<span class="chip c-m">Envoyée</span>`:""}</span></button></div>`};
@@ -606,7 +614,7 @@ function fiche(){
   <div class="tiles">
    <button class="tile" data-v="q"><span class="n">1 · Avec le propriétaire</span><b>Questions</b><span>${q} / ${tot} faites${t.blue?` · ${t.blue} à valider`:""}${t.red?` · ${t.red} à remplir`:""}</span><span class="bar">${seg(q,"var(--green)")}${seg(t.blue,"var(--blue)")}${seg(t.red,"var(--red)")}</span></button>
    <button class="tile" data-v="m"><span class="n">2 · Seul, au laser</span><b>Mesures des pièces</b><span>${P.rooms.length} pièce${P.rooms.length>1?"s":""}${P.rooms.length-rOk?` · ${P.rooms.length-rOk} incomplète${P.rooms.length-rOk>1?"s":""}`:""}</span><span class="bar">${P.rooms.length?`<i style="width:${rOk/P.rooms.length*100}%;background:var(--green)"></i>`:""}</span></button>
-   <button class="tile" data-v="s"><span class="n">3 · Avant de partir</span><b>Vérifier et envoyer</b><span>${P.fini?"Terminée ✓ ":""}${isDirty(P)?"Pas encore envoyée":P.s?"Envoyée":"Ce qui manque, puis l’envoi"}</span><span class="bar">${(()=>{const m=t.red+t.blue+(P.rooms.length-rOk)+(P.rooms.some(r=>!blankRoom(r))?0:1),done=P.fini&&!isDirty(P);return`<i style="width:${done?100:Math.max(4,(1-m/(tot+Math.max(1,P.rooms.length)))*100)}%;background:${done?"var(--green)":P.fini?"var(--blue)":"var(--red)"}"></i>`})()}</span></button>
+   <button class="tile" data-v="s"><span class="n">3 · Avant de partir</span><b>Vérifier et envoyer</b><span>${P.fini?"Terminée ✓ ":""}${isDirty(P)?"Pas encore envoyée":P.s?"Envoyée":"Ce qui manque, puis l’envoi"}</span><span class="bar">${(()=>{const m=t.red+t.blue+0+(P.rooms.some(r=>!blankRoom(r))?0:1),done=P.fini&&!isDirty(P);return`<i style="width:${done?100:Math.max(4,(1-m/(tot+Math.max(1,P.rooms.length)))*100)}%;background:${done?"var(--green)":P.fini?"var(--blue)":"var(--red)"}"></i>`})()}</span></button>
   </div>
   ${sendBox()}
   <div class="fnotes"><h3 style="margin:0 0 4px;font-size:17px">Notes générales de la visite</h3>${allNotes(P).includes("g:fiche")?audList("g:fiche")+inkThumb("g:fiche")+(P.kt&&P.kt["g:fiche"]?`<div class="ktxt">${esc(P.kt["g:fiche"])}</div>`:""):'<p class="sample">Utilise les boutons ronds en bas à droite pour dicter ou écrire une note générale.</p>'}</div>${fab("g:fiche")}
@@ -624,7 +632,7 @@ function card(f){
   let body="";const naBtn=`<button class="opt naopt ${P.na[f.id]?"on pop":""}" data-a="na" aria-pressed="${!!P.na[f.id]}"><span class="box">${CK}</span><span>Ne s’applique pas</span></button>`;
   if(f.c)body=`<div class="cnt">${f.c.map(c=>{const k=f.id+"|"+c;return`<div class="cn"><span>${esc(c)}</span><span class="step"><button data-cn="${esc(k)}" data-d="-1" aria-label="Moins ${esc(c)}">−</button><output>${P.cnt[k]||0}</output><button data-cn="${esc(k)}" data-d="1" aria-label="Plus ${esc(c)}">+</button></span></div>`}).join("")}</div>`;
   else if(f.n)body=`<div class="fld"><textarea data-nt rows="4" placeholder="Rénovations, années, particularités… (écris au crayon, l’iPad convertit)">${esc(P.notes||"")}</textarea></div>`;
-  else{const ord=freqOrder(f),nb=(PREF[f.id]||[]).length;body=`<div class="opts ${nb?"fq":""}">${ord.map((o,ix)=>{const on=sel.includes(o);return`<button class="opt ${nb?(ix<nb?"big":"sm"):""} ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}${naBtn}</div>${sel.includes("Autre")?`<div class="fld autre"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}">${micBtn("q:"+f.id)}<button class="mic" data-pad="q:${f.id}" aria-label="Écrire à la main">${PEN}<span>Écrire</span></button></div>`:""}`}
+  else{const ord=freqOrder(f),nb=(PREF[f.id]||[]).length;body=`<div class="opts ${nb?"fq":""}">${ord.map((o,ix)=>{const on=sel.includes(o);return`<button class="opt ${nb?(ix<nb?"big":"sm"):""} ${on?(pre?"pre":"on"):""}" data-o="${esc(o)}" aria-pressed="${on}"><span class="box">${CK}</span><span>${esc(o)}</span></button>`}).join("")}${naBtn}</div>${sel.includes("Autre")?`<div class="fld autre"><span class="txw"><input data-tx placeholder="Préciser « Autre »" value="${esc(P.txt[f.id]||"")}"><button class="txx" data-txx="${f.id}" aria-label="Effacer le texte">✕</button></span>${micBtn("q:"+f.id)}<button class="mic" data-pad="q:${f.id}" aria-label="Écrire à la main">${PEN}<span>Écrire</span></button></div>`:""}`}
   return`<div class="card s-${s} ${f.n||(f.o&&f.o.length>9)?"wide":""}" id="c-${f.id}" data-f="${f.id}"><div class="ch"><h3>${esc(f.t)}</h3>${pill}</div>${pre?`<p class="src">Info trouvée : ${esc(P.pre[f.id])}</p>`:""}${body}${f.o?"":`<div class="opts" style="margin-top:8px">${naBtn}</div>`}${pre?'<div class="acts"><button class="cf" data-a="ok">✓ Le proprio confirme</button></div>':""}${audList("q:"+f.id)}${inkThumb("q:"+f.id)}${P.kt&&P.kt["q:"+f.id]?`<div class="ktxt">${esc(P.kt["q:"+f.id])}</div>`:""}</div>`;
 }
 function questions(){freqCache=null;
@@ -705,9 +713,10 @@ let cv2={f:"",i:""},ccur="f",cKey="",cFresh=false;
 function ceilSheet(key,label,seed){const sh=$("#sheet");sh._k=null;dimRoom=-1;P.ceil=P.ceil||{};if(key!==undefined){cKey=key;cv2=Object.assign({f:"",i:""},P.ceil[key]||seed||{});ccur="f";cFresh=!!cv2.f;sh._lbl=label;sh._fit=1}
   const bx=(k,v,ph,l)=>`<button class="bx ${ccur===k?"cur":""}" data-cbx="${k}"><b class="${v===""?"e":""}">${v===""?ph:v}${k==="f"?"′":"″"}</b><small>${l}</small></button>`;
   sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Hauteur du plafond · ${esc(sh._lbl||"")}</span><button class="btn" data-shx>Plus tard</button></h3><div class="cbx">${bx("f",cv2.f,"0","pieds")}${bx("i",cv2.i,"0","pouces")}</div><div class="kp ckp">${["1","2","3","4","5","6","7","8","9"].map(k=>`<button data-cdk="${k}">${k}</button>`).join("")}<button class="f sm" data-cdk="C">Effacer</button><button data-cdk="0">0</button><button class="f sm" data-cdk="⌫">⌫</button><button class="ok" data-cok>OK</button></div><p class="hint">Une fois par niveau de chaque logement. Si une pièce est différente, écris-le dans sa note.</p>`;sh.classList.add("show","ceil");
-  if(sh._fit){sh._fit=0;let top=innerHeight*.45;if(ceilAnchor&&ceilAnchor.isConnected){const hh=(document.querySelector("header")||{offsetHeight:0}).offsetHeight;let r=ceilAnchor.getBoundingClientRect();
-      if(r.top<hh+4||r.bottom>innerHeight*.4){scrollBy(0,r.top-hh-8);r=ceilAnchor.getBoundingClientRect()}top=Math.max(innerHeight*.15,Math.min(r.bottom+6,innerHeight*.5))}
-    sh.style.height=(innerHeight-top)+"px"}}
+  if(sh._fit){sh._fit=0;let top=innerHeight*.45;const row=ceilAnchor&&ceilAnchor.isConnected?(ceilAnchor.closest(".ir")||ceilAnchor):null;
+    if(row){document.body.style.paddingBottom=innerHeight+"px";const hh=Math.max(...[...document.querySelectorAll("header,.mode")].map(e=>{const b=e.getBoundingClientRect();return getComputedStyle(e).position==="sticky"?b.bottom:0}),0);
+      let r=row.getBoundingClientRect();scrollBy(0,r.top-hh-6);r=row.getBoundingClientRect();top=Math.min(r.bottom+4,innerHeight-400)}
+    sh.style.height=Math.max(400,innerHeight-top)+"px"}}
 function ceilKey(k){if(k==="C"){cv2={f:"",i:""};ccur="f"}else if(k==="⌫"){if(cv2[ccur]&&!cFresh)cv2[ccur]=cv2[ccur].slice(0,-1);else if(ccur==="i"){ccur="f";cv2.f=cv2.f.slice(0,-1)}cFresh=false}
   else{if(cFresh){cv2[ccur]="";cFresh=false}if(ccur==="f"){if(cv2.f.length>=2)cv2.f="";cv2.f+=k;if(cv2.f.length===2){ccur="i";cFresh=!!cv2.i}}else{const v=cv2.i;if(v==="1"&&(k==="0"||k==="1"))cv2.i="1"+k;else cv2.i=k}}ceilSheet()}
 let ceilAnchor=null;
@@ -717,7 +726,7 @@ let unitTarget=null;
 function unitSheet(target){unitTarget=target;const sh=$("#sheet");sh._k=null;dimRoom=-1;
   sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>${target==="new"?"Nouveau logement":"Nom du logement"}</span><button class="btn" data-shx>Fermer</button></h3><div class="pick">${UNITS.map(u=>`<button data-unitv="${esc(u)}">${esc(u)}</button>`).join("")}</div><div class="new"><input id="unitIn" placeholder="Écrire (ex. Appartement 3, Sous-sol)"><button class="btn k" data-unitok>OK</button></div>`;sh.classList.remove("ceil");sh.style.height="";sh.classList.add("show")}
 function applyUnit(name){name=name==="N/A (maison)"?"":name;const sh=$("#sheet");sh.classList.remove("show");
-  if(unitTarget==="new"){const last=P.rooms[P.rooms.length-1];newRoom();const r=P.rooms[P.rooms.length-1];r.unit=name;r.lvl=last?last.lvl:"RDC";if(D.mode==="ink")r.name="Ligne "+P.rooms.length;activeRow=r.id;save();mesures();askCeil(r,true,last?P.ceil&&P.ceil[ck(last)]:null)}
+  if(unitTarget==="new"){const last=P.rooms[P.rooms.length-1];newRoom();const r=P.rooms[P.rooms.length-1];r.unit=name;r.lvl=last?last.lvl:"RDC";if(D.mode==="ink"){r.name="Ligne "+P.rooms.length;for(let k=0;k<2;k++){newRoom();const x=P.rooms[P.rooms.length-1];x.unit=name;x.lvl=r.lvl;x.name="Ligne "+P.rooms.length}}activeRow=r.id;save();mesures();askCeil(r,true,last?P.ceil&&P.ceil[ck(last)]:null)}
   else{const i=+unitTarget,old=P.rooms[i].unit||"";P.ceil=P.ceil||{};const lv=new Set();P.rooms.forEach((r,j)=>{if(j>=i&&(r.unit||"")===old){r.unit=name;lv.add(r.lvl||"")}});
     lv.forEach(l=>{const ok=old+"|"+l,nk=name+"|"+l;if(P.ceil[ok]&&!P.ceil[nk])P.ceil[nk]=Object.assign({},P.ceil[ok]);if(!P.rooms.some(r=>(r.unit||"")===old&&(r.lvl||"")===l))delete P.ceil[ok]});
     save();mesures();askCeil(P.rooms[i],true)}}
@@ -748,10 +757,10 @@ const fltCtl=k=>`<span class="fctl"><button class="grip" aria-label="Glisser pou
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
   document.addEventListener("click",e=>{const b=e.target.closest(".flt .fhide");if(!b)return;const el=b.closest(".flt");setOpen(el,el.dataset.fk,false)},true)})();
 function inkLines(){
-  if(!P.rooms.length)newRoom();
+  if(!P.rooms.length){newRoom();newRoom();newRoom()}
   app.innerHTML=modeBar()+`<div class="rotate"><span style="font-size:22px">📱↻</span><span>Tourne ton cellulaire à l’horizontale pour écrire au doigt : les cases seront aussi larges que sur l’iPad.</span></div><p class="sample" style="margin:0 0 4px">Touche le niveau, écris pièce, pi · po × pi · po et plancher. Descriptif et note en bas (FT fenêtre, GR garde-robe). Outils en bas à gauche. <button class="btn" data-mode="lines" style="min-height:34px;padding:0 10px;font-size:13px">Passer au clavier</button></p>
   <div class="inkwrap ${linkMode?"linking":""}">${P.rooms.map((r,i)=>`${udiv(r,i)}<div class="ir" data-rid="${r.id}">${rowHead(r,i)}<div class="iw"><canvas class="ink strip" data-strip="r:${r.id}" aria-label="Ligne manuscrite ${i+1}"></canvas>${sgrid(r,i)}</div>${audList("r:"+r.id)}</div>`).join("")}<canvas class="ink linkc" data-strip="m:liens" data-nat="1" aria-label="Traits entre les lignes"></canvas></div>
-  <div class="addrow"><button class="btn k" data-addline>+ Ligne</button><button class="btn" data-addunit>+ Nouveau logement</button></div><div style="height:90px"></div><div class="inkpal flt ${FL("pal").open?"":"closed"}" data-fk="pal" style="${fltPos("pal")}">${stackBtn("pal",`<span class="cti">${curToolIco()}</span>`,"lt")}<span class="fbody">${fltCtl("pal")}<span class="tl">${toolPart()}</span></span></div>${fab("s:m")}`;
+  <div class="addrow"><button class="btn k" data-addline>+ Ligne</button><button class="btn" data-addunit>+ Nouveau logement</button></div><div style="height:62vh"></div><div class="inkpal flt ${FL("pal").open?"":"closed"}" data-fk="pal" style="${fltPos("pal")}">${stackBtn("pal",`<span class="cti">${curToolIco()}</span>`,"lt")}<span class="fbody">${fltCtl("pal")}<span class="tl">${toolPart()}</span></span></div>${fab("s:m")}`;
   app.querySelectorAll("canvas[data-strip]").forEach(c=>initInk(c,c.dataset.strip));
   magPlace();
 }
@@ -804,7 +813,7 @@ function pickRoom(i){const sh=$("#sheet"),r=P.rooms[i];dimRoom=-1;sh._k=null;
   sh.innerHTML=`<button class="grab" aria-label="Glisser vers le bas pour fermer"></button><h3><span>Pièce · ligne ${i+1}</span><button class="btn" data-shx>Fermer</button></h3><div class="pick"><button class="man" data-pman="${i}">✎ Écrire manuellement</button>${ROOMS_L.map(n=>`<button data-pn="${esc(n)}" data-pi="${i}" aria-pressed="${r.name===n}">${esc(n)}</button>`).join("")}</div>`;
   sh.classList.remove("ceil");sh.style.height="";sh.classList.add("show")}
 function rePersistStrip(r){const k="r:"+r.id;if(P.ink[k]){P.inkV[k]=Date.now();save()}}
-function closeSheet(){const sh=$("#sheet");sh.classList.remove("show","ceil");sh.style.height="";sh.style.transform="";if(view==="m")render()}
+function closeSheet(){const sh=$("#sheet");sh.classList.remove("show","ceil");sh.style.height="";document.body.style.paddingBottom="";sh.style.transform="";if(view==="m")render()}
 {let y0=null;const sh=$("#sheet");
   sh.addEventListener("touchstart",e=>{if(e.target.closest(".grab,h3")&&!e.target.closest("button:not(.grab)")){y0=e.touches[0].clientY;sh.style.transition="none"}},{passive:true});
   sh.addEventListener("touchmove",e=>{if(y0===null)return;const dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform=`translateY(${dy}px)`},{passive:true});
@@ -840,12 +849,12 @@ function key(k){
 }
 function check(){
   head(P.addr,"Vérifier et envoyer");
-  const miss=F.filter(f=>st(P,f)==="red"),blue=F.filter(f=>st(P,f)==="blue"),badR=P.rooms.filter(r=>!roomOk(r));
-  const n=miss.length+blue.length+badR.length+(P.rooms.some(r=>!blankRoom(r))?0:1);
+  const miss=F.filter(f=>st(P,f)==="red"),blue=F.filter(f=>st(P,f)==="blue"),badR=[],noMes=!P.rooms.some(r=>!blankRoom(r));
+  const n=miss.length+blue.length+(noMes?1:0);
   app.innerHTML=n?`<h2>Il manque ${n} chose${n>1?"s":""}</h2><p class="sample">Touche « Aller » pour corriger, ou « Ne s’applique pas » si c’est voulu.</p><div class="chk">
    ${miss.map(f=>`<div class="ln"><div><b>${esc(f.t)}</b><div class="w">Obligatoire, pas encore rempli</div></div><div class="bt"><button data-na="${f.id}">N/A · ne s’applique pas</button><button data-goq="${f.id}">Aller →</button></div></div>`).join("")}
    ${blue.map(f=>`<div class="ln b"><div><b>${esc(f.t)}</b><div class="w">Pré-rempli (${esc((P.sel[f.id]||[]).join(", "))}), pas confirmé</div></div><div class="bt"><button data-cf="${f.id}">Confirmer</button><button data-goq="${f.id}">Aller →</button></div></div>`).join("")}
-   ${P.rooms.length?badR.map(r=>`<div class="ln"><div><b>${esc(r.name)}</b><div class="w">Mesures ou plancher manquants</div></div><div class="bt"><button data-gor="${P.rooms.indexOf(r)}">Aller →</button></div></div>`).join(""):`<div class="ln"><div><b>Aucune pièce mesurée</b><div class="w">Section mesures vide</div></div><div class="bt"><button data-v="m">Aller →</button></div></div>`}
+   ${!noMes?badR.map(r=>`<div class="ln"><div><b>${esc(r.name)}</b><div class="w">Mesures ou plancher manquants</div></div><div class="bt"><button data-gor="${P.rooms.indexOf(r)}">Aller →</button></div></div>`).join(""):`<div class="ln"><div><b>Aucune pièce mesurée</b><div class="w">Section mesures vide</div></div><div class="bt"><button data-v="m">Aller →</button></div></div>`}
   </div><button class="btn" data-a="fin">Terminer et envoyer quand même</button>`
   :`<div class="done"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46"/><path d="M28 50l13 13 27-29"/></svg><h2>Tout est complet</h2><p class="sample">${P.fini?"Fiche terminée.":"Touche Terminer : la fiche part dès qu’il y a du réseau, puis Claude la classe dans le Drive et fait la tâche Monday."}</p>${P.fini?"":'<button class="btn g" data-a="fin" style="min-width:240px">Terminer et envoyer</button>'}</div>`;
   const na=Object.values(P.aud).reduce((s,a)=>s+a.length,0)+Object.keys(P.ink).length;
@@ -1014,6 +1023,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.a==="fin"){P.fini=1;save();check();toast(navigator.onLine?"Envoi en cours…":"Hors ligne : la fiche partira au retour du réseau");sync();return}
   if(b.dataset.a==="delf"){const p=P;ask("Supprimer la fiche « "+(p.addr||"sans adresse")+" » ?","Elle disparaîtra de tous tes appareils. Une copie reste sur le serveur au besoin.","Supprimer").then(ok=>{if(!ok)return;setFlag(p,"del",1);toast("Fiche supprimée");go("home");sync()});return}
   if(b.dataset.a==="arch"){setFlag(P,"arch",P.arch?0:1);toast(P.arch?"Archivée":"Désarchivée");go("home");sync();return}
+  if(b.dataset.txx){P.txt[b.dataset.txx]="";save();const i=$("#c-"+b.dataset.txx+" [data-tx]");if(i){i.value="";i.focus()}return}
   if(b.dataset.qn){qi+=+b.dataset.qn;questions();window.scrollTo(0,0);return}
   if(b.dataset.dv!==undefined){D.dev=b.dataset.dv||undefined;store();settings();return}
   if(b.id==="ghSave"){GH={owner:$("#ghO").value.trim(),repo:$("#ghR").value.trim(),token:$("#ghT").value.trim()};try{localStorage.setItem(GHK,JSON.stringify(GH))}catch(e){}testGH();return}
@@ -1072,7 +1082,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="2.9";
+const APPV="3.0";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
