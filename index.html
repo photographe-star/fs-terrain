@@ -452,7 +452,9 @@ html[data-dev=cell] .secnav button{min-height:44px;font-size:13px}html[data-dev=
 .ir{padding:0 0 2px;border-bottom:0}
 .ir .cap{font-size:12px;color:var(--mu);margin-bottom:4px}
 .ia{display:flex;gap:6px;margin-top:6px}.ia .btn{min-height:44px;font-size:14px}
-.inkth{display:block;max-width:100%;max-height:120px;margin-top:8px;background:#fff;border:1.5px solid var(--blue);cursor:pointer}
+.inkw{position:relative;display:inline-block;margin-top:6px;margin-right:8px;vertical-align:top}
+.inkth{display:block;max-width:200px;max-height:64px;background:#fff;border:1.5px solid var(--blue);cursor:pointer}
+.inkx{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;border:0;background:#191919;color:#fff;font-size:12px;font-weight:800;padding:0;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .pad{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
 .pad.show{display:flex}
 .pad>div{background:var(--bg);width:min(100%,900px);padding:14px;position:relative}
@@ -875,7 +877,7 @@ function summary0(){
 }
 const PEN='<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>';
 const inkPath=(p,k)=>folder(p)+"/manuscrit/"+slug(itemName(p,k))+".png";
-const inkThumb=k=>P.ink[k]?`<img class="inkth" data-inkimg="${esc(P.ink[k])}" data-rp="${P.inkUp&&P.inkUp[k]?esc(inkPath(P,k)):""}" data-pad="${esc(k)}" alt="Note manuscrite">`:"";
+const inkThumb=k=>P.ink[k]?`<span class="inkw"><img class="inkth" data-inkimg="${esc(P.ink[k])}" data-rp="${P.inkUp&&P.inkUp[k]?esc(inkPath(P,k)):""}" data-pad="${esc(k)}" alt="Note manuscrite"><button class="inkx" data-inkdel="${esc(k)}" aria-label="Effacer la note manuscrite">✕</button></span>`:"";
 let penSeen=false,inkTool="pen",lastInk=null,penSize=2,penColor="#111111",hlColor="#f5d000",erSize=28,toolOpen=null;
 const PCOL=["#111111","#d32f2f","#1d63d8","#1f9d55","#f5d000"];
 const ICO2={hl:'<svg viewBox="0 0 24 24"><path d="M9 15l-4 5h6l2-2"/><path d="M9 15l7-11 4 3-7 11z"/></svg>',er:'<svg viewBox="0 0 24 24"><path d="M4 16l9-10 7 6-8 9H7z"/><path d="M9 21h11"/></svg>'};
@@ -950,7 +952,8 @@ $("#padClr").addEventListener("click",()=>ask("Tout effacer dans cette note ?").
 $("#padKb").addEventListener("click",()=>{const t=$("#padTx"),c=$("#padC");const kb=t.hidden;t.hidden=!kb;c.hidden=kb;$("#padKb").textContent=kb?"Crayon / dessin":"Clavier";if(kb)t.focus()});
 $("#padTools").addEventListener("click",e=>{const b=e.target.closest("[data-tool],[data-undo],[data-psz],[data-pcol],[data-esz],[data-hcol],[data-linkm]");if(b)toolClick(b)});
 $("#padNo").addEventListener("click",()=>{$("#pad").classList.remove("show");padK=null});
-$("#padOk").addEventListener("click",async()=>{const k=padK;$("#pad").classList.remove("show");if(!k)return;P.kt=P.kt||{};const tx=$("#padTx").value.trim();if(tx)P.kt[k]=tx;else delete P.kt[k];await persist(k,$("#padC").toDataURL("image/png"));toast("Note enregistrée");if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()});
+$("#padOk").addEventListener("click",async()=>{const k=padK;$("#pad").classList.remove("show");if(!k)return;P.kt=P.kt||{};const tx=$("#padTx").value.trim();if(tx)P.kt[k]=tx;else delete P.kt[k];const pc=$("#padC"),pd=pc.getContext("2d").getImageData(0,0,pc.width,pc.height).data;let any=false;for(let i=3;i<pd.length;i+=16)if(pd[i]){any=true;break}
+  if(any){await persist(k,pc.toDataURL("image/png"));toast("Note enregistrée")}else{if(P.ink[k]){idbDo("delete",P.ink[k]);delete P.ink[k];save()}toast(tx?"Note enregistrée":"Rien d’écrit, rien enregistré")}if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()});
 new MutationObserver(()=>app.querySelectorAll("audio[data-aud]:not([data-l])").forEach(au=>{au.dataset.l=1;idbDo("get",au.dataset.aud).then(async b=>{if(!b&&au.dataset.rp){b=await ghBlob(au.dataset.rp);if(b)idbDo("put",b,au.dataset.aud)}if(b)au.src=URL.createObjectURL(b);else{const s=document.createElement("span");s.className="lbl";s.textContent=au.dataset.up?"(enregistrée sur un autre appareil)":"(audio introuvable)";au.replaceWith(s)}})})).observe(app,{childList:true,subtree:true});
 new MutationObserver(()=>app.querySelectorAll("img[data-inkimg]:not([src])").forEach(im=>{im.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAAAAACw=");idbDo("get",im.dataset.inkimg).then(async d=>{if(!d&&im.dataset.rp){const b=await ghBlob(im.dataset.rp);if(b){d=await blobURL(b);idbDo("put",d,im.dataset.inkimg)}}if(d)im.src=d})})).observe(app,{childList:true,subtree:true});
 function render(){const od=[...app.querySelectorAll("details[open]>summary")].map(x=>x.textContent.replace(/\(\d+\)/,""));applyDev();({home,fiche,q:questions,m:mesures,s:check,reg:settings})[view]();if(od.length)app.querySelectorAll("details>summary").forEach(x=>{if(od.includes(x.textContent.replace(/\(\d+\)/,"")))x.parentElement.open=true})}
@@ -958,6 +961,7 @@ function render(){const od=[...app.querySelectorAll("details[open]>summary")].ma
 app.addEventListener("click",e=>{
   const b=e.target.closest("button,input[type=checkbox],img[data-pad]");if(!b)return;
   if(b.dataset.pad){openPad(b.dataset.pad);return}
+  if(b.dataset.inkdel){const k=b.dataset.inkdel;ask("Effacer cette note écrite à la main ?").then(ok=>{if(!ok)return;if(P.ink[k])idbDo("delete",P.ink[k]);delete P.ink[k];if(P.inkV)delete P.inkV[k];save();if(view==="q"&&k.startsWith("q:"))rerender(k.slice(2));else render()});return}
   if(b.dataset.iclr){const k=b.dataset.iclr;ask("Effacer cette ligne écrite à la main ?").then(ok=>{if(!ok)return;const c=app.querySelector(`canvas[data-strip="${CSS.escape(k)}"]`);if(c)c._clear();if(P.ink[k])idbDo("delete",P.ink[k]);delete P.ink[k];delete P.inkV[k];save()});return}
   if(b.dataset.lvlc){const r=P.rooms[+b.dataset.ri];if(b.dataset.lvlc==="__hand"){r.lvlHand=r.lvlHand?0:1;if(r.lvlHand){r.lvl="";r.lvlInk=1}save();mesures();return}
     const wasHand=!!(r.lvlHand||r.lvlInk);r.lvlInk=0;r.lvl=b.dataset.lvlc;r.lvlHand=0;save();const cv=document.querySelector(`canvas[data-strip="r:${r.id}"]`);
@@ -1082,7 +1086,7 @@ function settings(){
 }
 function backup(){const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FS-terrain-sauvegarde-"+ymd()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* ---------- Synchronisation GitHub ---------- */
-const APPV="3.0";
+const APPV="3.1";
 const GHK="ir-fs-gh";
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK))||{}}catch(e){}
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
